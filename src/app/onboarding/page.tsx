@@ -4,6 +4,7 @@ import { Suspense, useId, useState, type ReactNode } from 'react'
 import { Alert, Button, ProgressBar, Screen } from '@/components/ui'
 import { EXAM_OPTIONS, EXAM_PROFILES, scoreOptions, scoreRangeNote, type Exam } from '@/lib/exams'
 import { DAILY_GOALS as GOALS } from '@/lib/goals'
+import { readPendingInvite, withPendingInvite } from '@/lib/classes'
 import { saveDraft, type Draft } from '@/lib/onboardingDraft'
 import { rpc, supabase, type Home } from '@/lib/supabase'
 
@@ -68,9 +69,9 @@ function Onboarding() {
       const { data } = await supabase().auth.getSession()
       if (data.session) {
         // Onboarding runs once per account; an onboarded learner who comes back here just returns to the path.
-        if ((await rpc<Home>('get_home')).profile.onboarded) return router.push('/learn')
+        if ((await rpc<Home>('get_home')).profile.onboarded) return router.push(withPendingInvite('/learn', readPendingInvite()))
         await rpc('save_onboarding_v2', draft)
-        router.push('/start')
+        router.push(withPendingInvite('/start', readPendingInvite()))
       }
       else { saveDraft(draft); router.push('/signup') }
     } catch (e) {

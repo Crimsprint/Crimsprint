@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { MORE } from '@/components/AppShell'
+import { moreLinks, useClassPilot } from '@/components/AppShell'
 import { Avatar } from '@/components/Avatar'
 import { CrownBadge, CrownCount } from '@/components/Crown'
 import { Alert, Button, Screen } from '@/components/ui'
@@ -11,6 +11,7 @@ import { requireUser, rpc, type ProfileWithCrown } from '@/lib/supabase'
 const NAME = /^[A-Za-z0-9][A-Za-z0-9 ._-]{1,18}[A-Za-z0-9]$/ // same rule as the profiles.display_name check
 
 export default function ProfilePage() {
+  const classPilot = useClassPilot()
   const [p, setP] = useState<ProfileWithCrown | null>(null)
   const [name, setName] = useState('')
   const [error, setError] = useState('')
@@ -94,7 +95,7 @@ export default function ProfilePage() {
 
       <nav aria-label="Profile">
         <ul className="divide-y-2 divide-border overflow-hidden rounded-2xl border-2 border-border bg-surface">
-          {[{ href: '/shop', label: 'Shop' }, ...MORE].map((m) => (
+          {[{ href: '/shop', label: 'Shop' }, ...moreLinks(classPilot)].map((m) => (
             <li key={m.href}><Link href={m.href} className="flex min-h-12 items-center justify-between px-4 font-semibold">{m.label}<span aria-hidden>›</span></Link></li>
           ))}
         </ul>

@@ -11,26 +11,15 @@ export const setup = () => setupThrough(Infinity)
 
 export async function setupThrough(through: number) {
   db = new PGlite()
-  await db.exec(`
-    create role anon nologin; create role authenticated nologin;
-    create schema auth;
-    create table auth.users (id uuid primary key, is_anonymous boolean not null default false);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema auth, public to anon, authenticated;
-    -- Supabase's default: API roles can execute every new function in public unless revoked.
-    alter default privileges in schema public grant execute on functions to anon, authenticated;
-  `)
+  await db.exec(sqlFile('tests/authStub.sql'))
   for (const file of readdirSync(new URL('../supabase/migrations', import.meta.url)).sort()) {
     if (Number(file.split('_', 1)[0]) <= through) await applyMigration(file)
   }
   await db.exec(sqlFile('supabase/seed.sql'))
-  // Supabase's default privileges: table access for API roles, filtered by RLS.
-  await db.exec('grant all on all tables in schema public to anon, authenticated;')
 }
 
 export async function newUser(id: string, tz = 'America/Los_Angeles') {
-  await db.exec(`insert into auth.users values ('${id}'); update public.profiles set timezone = '${tz}' where id = '${id}';`)
+  await db.exec(`insert into auth.users (id, email_confirmed_at) values ('${id}', now()); update public.profiles set timezone = '${tz}' where id = '${id}';`)
   return id
 }
 

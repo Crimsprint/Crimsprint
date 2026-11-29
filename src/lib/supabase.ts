@@ -2,6 +2,7 @@
 import { createBrowserClient } from '@supabase/ssr'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import type { AvatarSource, StoredOutfit } from './avatar'
+import { clearPendingInvite } from './classes'
 import { clearDraft } from './onboardingDraft'
 import { EXPIRED_MESSAGE, isAuthFailure, isDeadSession, mayRecover } from './session'
 
@@ -22,7 +23,7 @@ export function supabase(): SupabaseClient {
   if (!configured) throw new Error('Supabase is not configured. Copy .env.example to .env.local and fill it in.')
   if (!client) {
     client = createBrowserClient(url!, key!)
-    client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') clearDraft() })
+    client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') { clearDraft(); clearPendingInvite() } })
   }
   return client
 }
@@ -39,6 +40,7 @@ export async function requireUser(): Promise<User> {
 
 export async function signOut() {
   clearDraft()
+  clearPendingInvite()
   await supabase().auth.signOut()
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- drop everything held in memory
   location.assign('/')
