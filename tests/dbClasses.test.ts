@@ -8,7 +8,7 @@ const call = (uid: string, fn: string, ...args: unknown[]) => as(uid, () => rpc(
 const deniedCode = { ok: false, error: 'code_unavailable' }
 const unused = '00000000-0000-0000-0000-000000000000'
 const endpoints: Record<string, unknown[]> = {
-  get_teacher_mode: [], set_teacher_mode: [true, true], get_class_eligibility: [],
+  get_class_pilot_status: [], get_teacher_mode: [], set_teacher_mode: [true, true], get_class_eligibility: [],
   record_class_eligibility: [true, 1], list_classes: [], get_class: [unused],
   create_class: ['SAT'], rename_class: [unused, 'Math'], archive_class: [unused],
   rotate_class_code: [unused], delete_class: [unused, true], join_class: ['AAAAAA'],
@@ -73,6 +73,11 @@ describe('class access and grants', () => {
         await expect(call(uid, fn, ...args)).rejects.toThrow('confirmed account required')
       }
     }
+  })
+
+  it('tells each caller only whether they are in the pilot', async () => {
+    expect(await call(await pilot(), 'get_class_pilot_status')).toBe(true)
+    expect(await call(await newUser(randomUUID()), 'get_class_pilot_status')).toBe(false)
   })
 
   it('starts as a student, requires rollout access and explicit attestation, and grants no content privileges', async () => {

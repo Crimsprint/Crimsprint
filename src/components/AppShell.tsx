@@ -8,10 +8,12 @@ import type { AvatarSource, Outfit } from '@/lib/avatar'
 import { EXAM_PROFILES, type Exam } from '@/lib/exams'
 import { requireUser, rpc } from '@/lib/supabase'
 
-const AppContext = createContext<{ exam: Exam; setExam: (exam: Exam) => void; updateAvatar: (outfit: Outfit) => void; refreshAvatar: () => void }>({
-  exam: 'sat', setExam: () => {}, updateAvatar: () => {}, refreshAvatar: () => {},
+const AppContext = createContext<{ exam: Exam; setExam: (exam: Exam) => void; updateAvatar: (outfit: Outfit) => void; refreshAvatar: () => void; classPilot: boolean }>({
+  exam: 'sat', setExam: () => {}, updateAvatar: () => {}, refreshAvatar: () => {}, classPilot: false,
 })
 export const useExam = () => useContext(AppContext)
+/** Whether this account is in the classes pilot. False until known, so class links never flash for everyone else. */
+export const useClassPilot = () => useContext(AppContext).classPilot
 export const useUpdateAvatar = () => useContext(AppContext).updateAvatar
 export const useRefreshAvatar = () => useContext(AppContext).refreshAvatar
 
@@ -43,6 +45,7 @@ const NAV: { href: string; label: string; icon: IconName }[] = [
 ]
 export const MORE = [
   { href: '/mock', label: 'Mock test' },
+  { href: '/classes', label: 'Classes', pilotOnly: true },
   { href: '/progress', label: 'Progress' },
   { href: '/settings', label: 'Settings' },
   { href: '/account', label: 'Account' },
@@ -56,7 +59,11 @@ const item = (active: boolean) =>
   `flex min-h-12 w-full items-center gap-4 rounded-xl border-2 px-3 text-sm font-bold uppercase tracking-widest md:justify-center lg:justify-start ${
     active ? 'border-nav-active-border bg-nav-active' : 'border-transparent hover:bg-nav-active'}`
 
+/** The More pages this account can open (Classes only for the classes pilot). */
+export const moreLinks = (classPilot: boolean) => MORE.filter((m) => !('pilotOnly' in m) || classPilot)
+
 function More({ active }: { active: boolean }) {
+  const classPilot = useClassPilot()
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   return (
@@ -69,7 +76,7 @@ function More({ active }: { active: boolean }) {
       </button>
       {open && (
         <ul id="more-menu" className="absolute bottom-0 left-full z-30 ml-2 w-56 space-y-1 rounded-2xl border-2 border-border bg-surface p-2">
-          {MORE.map((m) => (
+          {moreLinks(classPilot).map((m) => (
             <li key={m.href}>
               <Link href={m.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 font-semibold hover:bg-nav-active">{m.label}</Link>
             </li>
@@ -86,6 +93,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [exam, setExam] = useState<Exam>('sat')
   const [avatar, setAvatar] = useState<AvatarSource>()
   const [avatarVersion, setAvatarVersion] = useState(0)
+  const [classPilot, setClassPilot] = useState(false)
+  useEffect(() => {
+    let active = true
+    // Accounts outside the pilot (or a database without 0017 yet) simply don't see class links.
+    requireUser().then(() => rpc<boolean>('get_class_pilot_status')).then((on) => { if (active) setClassPilot(on === true) }).catch(() => {})
+    return () => { active = false }
+  }, [])
   useEffect(() => {
     let active = true
     requireUser().then(() => rpc<AvatarSource & { exam_target: Exam }>('get_my_avatar'))
@@ -102,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <AppContext.Provider value={{
       exam, setExam, updateAvatar: (outfit) => setAvatar((current) => ({ ...current, outfit })),
-      refreshAvatar: () => setAvatarVersion((version) => version + 1),
+      refreshAvatar: () => setAvatarVersion((version) => version + 1), classPilot,
     }}>
       <nav aria-label="Main" className="fixed inset-y-0 left-0 z-20 hidden w-20 flex-col gap-1 border-r-2 border-border bg-sidebar px-2 py-6 md:flex lg:w-60 lg:px-4">
         <Link href="/learn" className="mb-6 flex items-center gap-3 rounded-xl px-2 md:justify-center lg:justify-start">

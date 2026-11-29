@@ -1,6 +1,7 @@
 'use client'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { useExam } from '@/components/AppShell'
+import { useClassPilot, useExam } from '@/components/AppShell'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Alert, Button, Screen } from '@/components/ui'
 import { EXAM_OPTIONS, EXAM_PROFILES, scoreOptions, type Exam } from '@/lib/exams'
@@ -9,8 +10,58 @@ import { requireUser, rpc, supabase } from '@/lib/supabase'
 
 type Profile = { exam_target: Exam; goal: string | null; current_score: number | null; target_score: number | null; test_date: string | null; daily_goal: number }
 
+/** Teacher mode: lets this account create classes. Self-declared; it grants no access to anyone's data. */
+function TeacherMode() {
+  const [on, setOn] = useState<boolean | null>(null)
+  const [attest, setAttest] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => { rpc<boolean>('get_teacher_mode').then(setOn).catch((e) => setError(e.message)) }, [])
+
+  async function change(enabled: boolean) {
+    setBusy(true)
+    setError('')
+    try { setOn(await rpc<boolean>('set_teacher_mode', { p_enabled: enabled, p_self_attested: enabled && attest })) }
+    catch (e) {
+      const message = (e as Error).message
+      setError(message.includes('delete owned classes') ? 'Delete your classes (including archived ones) before turning off Teacher mode.' : message)
+    }
+    setBusy(false)
+  }
+
+  return (
+    <section aria-labelledby="teacher-mode" className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="teacher-mode" className="font-semibold">Teacher mode</h2>
+          <p className="text-sm text-text-muted">Create classes and share a join code with your students.</p>
+        </div>
+        {on !== null && <span className="text-sm font-semibold">{on ? 'On' : 'Off'}</span>}
+      </div>
+      {on === null && !error && <p aria-live="polite" className="text-sm">Loading…</p>}
+      {on === false && (
+        <>
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-1" checked={attest} onChange={(e) => setAttest(e.target.checked)} />
+            <span>I’m a teacher, tutor or school staff member. I understand this is self-declared, and that my students will see only the class name, and I will see only their class nickname and class work.</span>
+          </label>
+          <Button variant="secondary" className="w-full" disabled={busy || !attest} onClick={() => change(true)}>Turn on Teacher mode</Button>
+        </>
+      )}
+      {on === true && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Link href="/classes" className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-primary px-5 font-semibold uppercase tracking-wide text-on-primary">My classes</Link>
+          <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => change(false)}>Turn off</Button>
+        </div>
+      )}
+      {error && <Alert title="Couldn’t change Teacher mode">{error}</Alert>}
+    </section>
+  )
+}
+
 export default function SettingsPage() {
   const { setExam } = useExam()
+  const classPilot = useClassPilot()
   const [p, setP] = useState<Profile | null>(null)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
@@ -64,6 +115,8 @@ export default function SettingsPage() {
         </div>
         <ThemeToggle />
       </section>
+
+      {classPilot && <TeacherMode />}
 
       {!p ? (error ? <Alert title="Couldn’t load settings">{error}</Alert> : <p aria-live="polite">Loading…</p>) : (
         <form onSubmit={save} className="space-y-6">

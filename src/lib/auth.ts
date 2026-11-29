@@ -1,8 +1,9 @@
 // Account rules shared by the proxy and the auth screens (no browser or server APIs here).
 
-/** Pages anyone can open: landing, onboarding (answers stay in the browser), and the account screens. */
+/** Pages anyone can open: landing, onboarding (answers stay in the browser), the account screens, and the class join
+ *  link (it reads its code from the URL fragment, which a sign-in redirect would lose). */
 export function isPublic(path: string) {
-  return path === '/' || ['/onboarding', '/signup', '/verify', '/login', '/forgot', '/legal'].some((p) => path === p || path.startsWith(`${p}/`))
+  return path === '/' || ['/onboarding', '/signup', '/verify', '/login', '/forgot', '/legal', '/join'].some((p) => path === p || path.startsWith(`${p}/`))
 }
 
 /** Where to go after signing in: an internal path only (never another site), otherwise /learn. */
