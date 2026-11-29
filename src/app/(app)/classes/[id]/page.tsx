@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useId, useState } from 'react'
+import { ClassAssignments } from '@/components/ClassAssignments'
 import { Alert, Button, Screen } from '@/components/ui'
 import { CLASS_CAPACITY, formatCode, joinLink, type ClassDetail, type RosterEntry } from '@/lib/classes'
 import { requireUser, rpc } from '@/lib/supabase'
@@ -62,7 +63,7 @@ export default function ClassPage() {
   const [title, setTitle] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(() => typeof location !== 'undefined' && new URLSearchParams(location.search).has('published') ? 'Assignment published.' : '')
 
   const load = useCallback(() => rpc<ClassDetail>('get_class', { p_class_id: id }).then((x) => { setC(x); setTitle(x.title) }), [id])
   useEffect(() => { requireUser().then(load).catch(() => setError('This class isn’t available. It may have been deleted, or you may have left it.')) }, [load])
@@ -109,6 +110,8 @@ export default function ClassPage() {
             </section>
           )}
 
+          <ClassAssignments classId={c.id} owner archived={archived} />
+
           <Roster roster={c.roster} busy={busy}
             onRemove={(r) => act(async () => { await rpc('remove_class_student', { p_class_id: c.id, p_roster_id: r.roster_id }); await load() }, `${r.alias} was removed.`)} />
 
@@ -136,12 +139,13 @@ export default function ClassPage() {
         <section className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
           <h2 className="font-semibold">You’re in this class</h2>
           <p>Your class nickname is <b>{c.membership.alias}</b>. Your teacher and classmates see only this nickname, never your email.</p>
-          <p className="text-sm text-text-muted">Joined {date(c.membership.joined_at)}. Assignments from your teacher will appear here in a later update.</p>
+          <p className="text-sm text-text-muted">Joined {date(c.membership.joined_at)}.</p>
           <ConfirmButton label="Leave class" disabled={busy}
             confirm="You’ll be removed from this class. To come back, you’ll need the join code again."
             onConfirm={() => act(async () => { await rpc('leave_class', { p_class_id: c.id }); router.push('/classes') })} />
         </section>
       )}
+      {c.role === 'student' && <ClassAssignments classId={c.id} owner={false} archived={archived} />}
     </Screen>
   )
 }
