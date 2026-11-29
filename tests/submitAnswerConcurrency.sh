@@ -3,30 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-container=$(docker run --detach --rm --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)
-logs=$(mktemp -d)
-trap 'docker stop "$container" >/dev/null; rm -f "$logs/first" "$logs/second"; rmdir "$logs"' EXIT
-psql_local() { docker exec -i "$container" psql -XqAt -v ON_ERROR_STOP=1 -U postgres "$@"; }
-
-# The entrypoint switches from an initialization server to the final server.
-for ((i = 0; i < 100; i++)); do
-  if docker logs "$container" 2>&1 | grep -q 'PostgreSQL init process complete' &&
-     docker exec "$container" pg_isready -q -U postgres; then break; fi
-  sleep 0.1
-done
-{
-  cat <<'SQL'
-create schema auth;
-create role anon;
-create role authenticated;
-create table auth.users (id uuid primary key, is_anonymous boolean not null default false);
-create function auth.uid() returns uuid language sql stable as
-  $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-grant usage on schema auth, public to anon, authenticated;
-alter default privileges in schema public grant execute on functions to anon, authenticated;
-SQL
-  cat supabase/migrations/*.sql supabase/seed.sql
-} | psql_local >/dev/null
+source tests/localPostgres.sh
 
 psql_local <<'SQL'
 insert into auth.users (id) values
