@@ -133,7 +133,7 @@ function SessionPlayer() {
   }
 
   if (error) return <Screen><Alert title="Something went wrong">{error}</Alert><Link href="/learn" className="mt-4 inline-block underline">Back to your path</Link></Screen>
-  if (summary) return <Completion s={summary} sessionId={id} onDone={() => router.push('/learn')} />
+  if (summary) return <Completion s={summary} sessionId={id} onDone={() => router.push(summary.mode === 'assignment' ? '/classes' : '/learn')} />
   if (!cur) return <Screen><p aria-live="polite">Loading…</p></Screen>
 
   const { item } = cur
@@ -145,9 +145,9 @@ function SessionPlayer() {
     <div className="flex min-h-dvh flex-col">
       <Screen className="flex flex-col gap-5">
         <div className="flex items-center gap-3">
-          <Link href="/learn" aria-label="Quit session" className="grid size-10 shrink-0 place-items-center rounded-full"><XIcon className="size-5" /></Link>
+          <Link href={cur.mode === 'assignment' ? '/classes' : '/learn'} aria-label={cur.mode === 'assignment' ? 'Leave for now (your answers are saved)' : 'Quit session'} className="grid size-10 shrink-0 place-items-center rounded-full"><XIcon className="size-5" /></Link>
           <ProgressBar value={cur.index + (fb ? 1 : 0)} max={cur.total} label={`Question ${cur.index + 1} of ${cur.total}`} />
-          {cur.deadline && <Countdown deadline={Date.parse(cur.deadline)} skew={skew} onExpire={() => setExpired(true)} />}
+          {cur.deadline && cur.mode !== 'assignment' && <Countdown deadline={Date.parse(cur.deadline)} skew={skew} onExpire={() => setExpired(true)} />}
           {cur.mistakes_left != null && (() => {
             const left = fb?.mistakes_left ?? cur.mistakes_left
             return <span className="shrink-0 text-sm font-semibold" aria-label={`${left} mistakes left`}>{left} ✕ left</span>
@@ -252,6 +252,7 @@ function Completion({ s, sessionId, onDone }: { s: Summary; sessionId: string; o
     : s.mode === 'unit_practice' ? 'Practice complete'
     : s.mode === 'drill' ? (s.total < s.planned ? 'Time’s up!' : 'Drill complete')
     : s.mode === 'mistakes' ? 'Mistakes reviewed'
+    : s.mode === 'assignment' ? (s.total < s.planned ? 'Assignment closed' : 'Assignment complete!')
     : s.passed ? 'Level complete!' : 'Lesson complete'
   const cheer = (s.status === 'completed' && (s.passed || !['lesson', 'unit_test'].includes(s.mode))) || earned.some((c) => c.startsWith('streak_'))
   return (
@@ -264,6 +265,7 @@ function Completion({ s, sessionId, onDone }: { s: Summary; sessionId: string; o
         </div>
       </div>
       {s.mode === 'drill' && <p>You answered {s.total} of {s.planned} questions in time.</p>}
+      {s.mode === 'assignment' && <p>You answered {s.total} of {s.planned} questions. Your teacher sees your class results.</p>}
       {s.status === 'failed' && <p>No lockout: take a short break, then try the lesson again. Every miss is in your review queue.</p>}
       <dl className="grid grid-cols-2 gap-3">
         {[

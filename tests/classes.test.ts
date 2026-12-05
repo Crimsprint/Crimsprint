@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  clearPendingInvite, formatCode, joinLink, nicknameProblem, normalizeCode, readPendingInvite, savePendingInvite, withPendingInvite,
+  clearPendingInvite, formatCode, joinLink, nicknameProblem, normalizeCode, formatInZone, practiceProblem, readPendingInvite, savePendingInvite,
+  wallTimeMatches, withPendingInvite, workAction, isActionable, type AssignedWork,
 } from '../src/lib/classes'
 
 // The node test runner has no browser storage; a Map stands in for it.
@@ -48,5 +49,46 @@ describe('pending invite', () => {
     expect(withPendingInvite('/learn', 'ABC234')).toBe('/join')
     expect(withPendingInvite('/onboarding', 'ABC234')).toBe('/onboarding')
     expect(withPendingInvite('/learn', null)).toBe('/learn')
+  })
+})
+
+describe('assignment helpers', () => {
+  it('finds daylight-saving gaps and overlaps like the database does', () => {
+    expect(wallTimeMatches('2030-01-10T08:00', 'America/New_York')).toBe(1)
+    expect(wallTimeMatches('2030-03-10T02:30', 'America/New_York')).toBe(0)
+    expect(wallTimeMatches('2030-11-03T01:30', 'America/New_York')).toBe(2)
+    expect(wallTimeMatches('2030-11-03T01:30', 'Asia/Tokyo')).toBe(1)
+    expect(wallTimeMatches('nope', 'Asia/Tokyo')).toBe(0)
+  })
+  it('formats instants in the class zone with its name', () => {
+    expect(formatInZone('2030-11-03T05:30:00Z', 'America/New_York')).toMatch(/1:30.*EDT/)
+    expect(formatInZone('2030-11-03T06:30:00Z', 'America/New_York')).toMatch(/1:30.*EST/)
+  })
+  it('mirrors the publish feasibility rules', () => {
+    const skills = [{ id: 'a', section: 'math', domain_id: 'd', domain_name: 'D', name: 'A', counts: { easy: 3, medium: 0, hard: 5 } }] as const
+    const s = skills as unknown as Parameters<typeof practiceProblem>[2]
+    expect(practiceProblem([], 5, s)).toMatch(/at least one/)
+    expect(practiceProblem([{ skill_id: 'a', tier: 'easy' }], 4, s)).toMatch(/Only 3/)
+    expect(practiceProblem([{ skill_id: 'a', tier: 'medium' }], 1, s)).toMatch(/no questions/)
+    expect(practiceProblem([{ skill_id: 'a', tier: 'easy' }, { skill_id: 'a', tier: 'hard' }], 1, s)).toMatch(/per skill level/)
+    expect(practiceProblem([{ skill_id: 'a', tier: 'easy' }, { skill_id: 'a', tier: 'hard' }], 8, s)).toBeNull()
+    expect(practiceProblem([{ skill_id: 'a', tier: 'easy' }], 31, s)).toMatch(/1 to 30/)
+  })
+})
+
+describe('assigned work actions', () => {
+  const base = { kind: 'practice', state: 'open', attempt: { status: 'not_started', session_id: null } }
+  const w = (x: Record<string, unknown>) => ({ ...base, ...x, attempt: { ...base.attempt, ...(x.attempt as object) } }) as unknown as AssignedWork
+  it('offers the right next step', () => {
+    expect(workAction(w({}))).toBe('start')
+    expect(workAction(w({ state: 'scheduled' }))).toBeNull()
+    expect(workAction(w({ kind: 'module' }))).toBeNull()
+    expect(workAction(w({ state: 'late' }))).toBe('start')
+    expect(workAction(w({ state: 'closed' }))).toBeNull()
+    expect(workAction(w({ attempt: { status: 'in_progress', session_id: 's' } }))).toBe('resume')
+    expect(workAction(w({ attempt: { status: 'late', session_id: 's' } }))).toBe('results')
+    expect(workAction(w({ attempt: { status: 'closed', session_id: 's' } }))).toBe('results')
+    expect(isActionable(w({}))).toBe(true)
+    expect(isActionable(w({ attempt: { status: 'done', session_id: 's' } }))).toBe(false)
   })
 })
