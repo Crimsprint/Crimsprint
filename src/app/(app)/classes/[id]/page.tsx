@@ -7,7 +7,7 @@ import { Alert, Button, Screen } from '@/components/ui'
 import { CLASS_CAPACITY, formatCode, joinLink, type ClassDetail, type RosterEntry } from '@/lib/classes'
 import { requireUser, rpc } from '@/lib/supabase'
 
-const input = 'min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4'
+const input = 'min-h-12 w-full field px-4'
 const date = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 
 /** Two-step button for actions that can't be undone: the first press asks, the second does it. */
@@ -15,7 +15,7 @@ function ConfirmButton({ label, confirm, onConfirm, disabled }: { label: string;
   const [asking, setAsking] = useState(false)
   if (!asking) return <Button variant="secondary" className="w-full" disabled={disabled} onClick={() => setAsking(true)}>{label}</Button>
   return (
-    <div role="group" aria-label={label} className="space-y-2 rounded-xl border-2 border-border p-3">
+    <div role="group" aria-label={label} className="tile space-y-2 p-3">
       <p className="text-sm">{confirm}</p>
       <div className="flex gap-2">
         <Button className="flex-1" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>Yes, {label.toLowerCase()}</Button>
@@ -27,13 +27,13 @@ function ConfirmButton({ label, confirm, onConfirm, disabled }: { label: string;
 
 function Roster({ roster, onRemove, busy }: { roster: RosterEntry[]; onRemove: (r: RosterEntry) => void; busy: boolean }) {
   return (
-    <section className="space-y-2 rounded-2xl border-2 border-border bg-surface p-4">
-      <h2 className="font-semibold">Students <span className="text-text-muted">({roster.length} / {CLASS_CAPACITY} max)</span></h2>
+    <section className="space-y-2 card p-4">
+      <h2 className="font-extrabold">Students <span className="text-text-muted">({roster.length} / {CLASS_CAPACITY} max)</span></h2>
       {roster.length === 0 ? <p className="text-text-muted">No one has joined yet. Share the code above.</p> : (
         <ul className="divide-y divide-border">
           {roster.map((r) => (
             <li key={r.roster_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span><span className="font-semibold">{r.alias}</span> <span className="text-sm text-text-muted">· joined {date(r.joined_at)}</span></span>
+              <span><span className="font-bold">{r.alias}</span> <span className="text-sm text-text-muted">· joined {date(r.joined_at)}</span></span>
               <RemoveButton name={r.alias} disabled={busy} onConfirm={() => onRemove(r)} />
             </li>
           ))}
@@ -49,10 +49,10 @@ function RemoveButton({ name, onConfirm, disabled }: { name: string; onConfirm: 
   return asking ? (
     <span className="flex items-center gap-2 text-sm">
       Remove {name}?
-      <button className="min-h-11 rounded-lg px-3 font-semibold underline" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>Remove</button>
+      <button className="min-h-11 rounded-lg px-3 font-bold underline" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>Remove</button>
       <button className="min-h-11 rounded-lg px-3" onClick={() => setAsking(false)}>Cancel</button>
     </span>
-  ) : <button className="min-h-11 rounded-lg px-3 text-sm font-semibold underline" disabled={disabled} onClick={() => setAsking(true)} aria-label={`Remove ${name}`}>Remove</button>
+  ) : <button className="min-h-11 rounded-lg px-3 text-sm font-bold underline" disabled={disabled} onClick={() => setAsking(true)} aria-label={`Remove ${name}`}>Remove</button>
 }
 
 export default function ClassPage() {
@@ -86,18 +86,18 @@ export default function ClassPage() {
   return (
     <Screen wide className="space-y-6">
       <div>
-        <Link href="/classes" className="text-sm font-semibold underline">← All classes</Link>
-        <h1 className="mt-2 text-2xl font-bold">{c.title}</h1>
-        {archived && <p className="text-sm font-semibold text-text-muted">Archived {date(c.archived_at!)} · read-only</p>}
+        <Link href="/classes" className="text-sm font-bold underline">← All classes</Link>
+        <h1 className="mt-2 text-3xl font-black">{c.title}</h1>
+        {archived && <p className="text-sm font-bold text-text-muted">Archived {date(c.archived_at!)} · read-only</p>}
       </div>
-      {notice && <p role="status" className="font-semibold">{notice}</p>}
+      {notice && <p role="status" className="font-bold">{notice}</p>}
       {error && <Alert title="Something went wrong">{error}</Alert>}
 
       {c.role === 'owner' ? (
         <>
           {!archived && c.code && (
-            <section className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
-              <h2 className="font-semibold">Join code</h2>
+            <section className="space-y-3 card p-4">
+              <h2 className="font-extrabold">Join code</h2>
               <p className="font-mono text-4xl font-bold tracking-[0.2em]" aria-label={`Join code ${c.code.split('').join(' ')}`}>{formatCode(c.code)}</p>
               <p className="text-sm text-text-muted">Students enter this code under Classes → Join a class, or open the link.</p>
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -115,8 +115,8 @@ export default function ClassPage() {
           <Roster roster={c.roster} busy={busy}
             onRemove={(r) => act(async () => { await rpc('remove_class_student', { p_class_id: c.id, p_roster_id: r.roster_id }); await load() }, `${r.alias} was removed.`)} />
 
-          <section className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
-            <h2 className="font-semibold">Manage class</h2>
+          <section className="space-y-3 card p-4">
+            <h2 className="font-extrabold">Manage class</h2>
             {!archived && (
               <form className="flex flex-col gap-2 sm:flex-row"
                 onSubmit={(e) => { e.preventDefault(); act(async () => { await rpc('rename_class', { p_class_id: c.id, p_title: title.trim() }); await load() }, 'Renamed.') }}>
@@ -136,8 +136,8 @@ export default function ClassPage() {
           </section>
         </>
       ) : (
-        <section className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
-          <h2 className="font-semibold">You’re in this class</h2>
+        <section className="space-y-3 card p-4">
+          <h2 className="font-extrabold">You’re in this class</h2>
           <p>Your class nickname is <b>{c.membership.alias}</b>. Your teacher and classmates see only this nickname, never your email.</p>
           <p className="text-sm text-text-muted">Joined {date(c.membership.joined_at)}.</p>
           <ConfirmButton label="Leave class" disabled={busy}

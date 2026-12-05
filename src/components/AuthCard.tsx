@@ -7,8 +7,8 @@ export function AuthCard({ title, children, links }: { title: string; children: 
   return (
     <main className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center gap-6 px-4 py-10">
       <div className="flex flex-col items-center gap-3 text-center">
-        <Image src="/mascot/raccoon-head.png" alt="Crimsprint raccoon mascot" width={72} height={72} priority className="size-18" />
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <span className="rounded-full bg-brand-tint p-2 motion-safe:animate-bob"><Image src="/mascot/raccoon-head.png" alt="Crimsprint raccoon mascot" width={72} height={72} priority className="size-18" /></span>
+        <h1 className="text-3xl font-black leading-tight">{title}</h1>
       </div>
       {children}
       {links && <div className="flex flex-col items-center gap-2 text-sm">{links}</div>}
@@ -16,7 +16,7 @@ export function AuthCard({ title, children, links }: { title: string; children: 
   )
 }
 
-const input = 'min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4 text-text placeholder:text-text-muted'
+const input = 'min-h-12 w-full field px-4 text-text placeholder:text-text-muted'
 
 /** A full-width field whose placeholder reads as its label; the label is also there for screen readers. */
 export function Field({ label, error, ...props }: React.ComponentProps<'input'> & { label: string; error?: string }) {
@@ -25,7 +25,7 @@ export function Field({ label, error, ...props }: React.ComponentProps<'input'> 
     <div>
       <label htmlFor={id} className="sr-only">{label}</label>
       <input id={id} placeholder={label} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} className={input} {...props} />
-      {error && <p id={`${id}-e`} className="mt-1 text-sm font-semibold">⚠ {error}</p>}
+      {error && <p id={`${id}-e`} className="mt-1 text-sm font-bold">⚠ {error}</p>}
     </div>
   )
 }
@@ -44,11 +44,11 @@ export function PasswordField({ label = 'Password', autoComplete, value, onChang
         <input id={id} type={shown ? 'text' : 'password'} placeholder={label} required autoComplete={autoComplete} value={value}
           onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} aria-describedby={note ? `${id}-n` : undefined} className={`${input} pr-20`} />
         <button type="button" onClick={() => setShown(!shown)} aria-pressed={shown} aria-controls={id}
-          className="absolute inset-y-1 right-1 rounded-lg px-3 text-sm font-semibold underline">
+          className="absolute inset-y-1 right-1 rounded-xl px-3 text-sm font-extrabold underline">
           {shown ? 'Hide' : 'Show'}<span className="sr-only"> password</span>
         </button>
       </div>
-      {note && <p id={`${id}-n`} className={`mt-1 text-sm ${error ? 'font-semibold' : 'text-text-muted'}`}>{note}</p>}
+      {note && <p id={`${id}-n`} className={`mt-1 text-sm ${error ? 'font-bold' : 'text-text-muted'}`}>{note}</p>}
     </div>
   )
 }

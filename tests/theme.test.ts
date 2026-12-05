@@ -28,6 +28,9 @@ const pairs: [string, string, number][] = [
   ['focus', 'bg', 3], ['focus', 'surface', 3],
   ['text', 'sidebar', 4.5], ['text', 'nav-active', 4.5], ['nav-active-border', 'sidebar', 3], ['nav-active-border', 'nav-active', 3],
   ['ring-progress', 'track', 1.5], ['ring-progress', 'surface', 3],
+  // Redesign tokens: honey rewards, tinted feedback sheets, brand-colored icons and highlights.
+  ['on-honey', 'honey', 4.5], ['on-success-tint', 'success-tint', 4.5], ['on-danger-tint', 'danger-tint', 4.5],
+  ['text', 'brand-tint', 4.5], ['brand', 'surface', 3], ['brand', 'bg', 3], ['brand', 'nav-active', 3], ['text-muted', 'surface-muted', 4.5],
 ]
 
 describe('theme tokens', () => {

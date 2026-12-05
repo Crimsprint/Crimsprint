@@ -9,7 +9,7 @@ export function Bars({ title, rows, max = 1, fmt = pct }: { title: string; rows:
   const long = (r: BarRow) => text(r) + (r.estimated ? ' (diagnostic estimate)' : '')
   return (
     <figure className="space-y-2">
-      <figcaption className="font-semibold">{title}</figcaption>
+      <figcaption className="font-bold">{title}</figcaption>
       {rows.map((r) => (
         <div key={r.label} title={`${r.label}: ${long(r)}`} className="grid grid-cols-[minmax(0,10rem)_1fr_3.5rem] items-center gap-2 text-sm">
           <span className="leading-tight">{r.label}</span>

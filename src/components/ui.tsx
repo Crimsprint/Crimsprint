@@ -1,25 +1,23 @@
 'use client'
 import type { ComponentProps, ReactNode } from 'react'
 
+/** Classes for the chunky pressable button, for links that look like buttons. */
+// Written out in full so Tailwind sees every class name in the source.
+const BUTTON = { primary: 'btn btn-primary', secondary: 'btn btn-secondary', success: 'btn btn-success' }
+export const buttonClass = (variant: keyof typeof BUTTON = 'primary') => BUTTON[variant]
+
 export function Button({ variant = 'primary', className = '', ...props }: ComponentProps<'button'> & { variant?: 'primary' | 'secondary' | 'success' }) {
-  const look = {
-    primary: 'bg-primary text-on-primary',
-    success: 'bg-success text-on-success',
-    secondary: 'bg-surface text-text border-2 border-border',
-  }[variant]
-  return (
-    <button
-      {...props}
-      className={`min-h-12 rounded-xl px-5 font-semibold uppercase tracking-wide transition-opacity disabled:cursor-not-allowed disabled:bg-locked-bg disabled:text-text-muted disabled:border-transparent ${look} ${className}`}
-    />
-  )
+  return <button {...props} className={`${buttonClass(variant)} ${className}`} />
 }
 
-export function ProgressBar({ value, max, label }: { value: number; max: number; label: string }) {
+const FILL = { primary: 'bg-primary', honey: 'bg-honey', success: 'bg-success' }
+
+export function ProgressBar({ value, max, label, tone = 'primary' }: { value: number; max: number; label: string; tone?: keyof typeof FILL }) {
   const pct = max ? Math.min(100, (value / max) * 100) : 0
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className="h-3 w-full overflow-hidden rounded-full bg-track">
-      <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${pct}%` }} />
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className="h-4 w-full overflow-hidden rounded-full bg-track">
+      {/* A light stripe along the top gives the fill a rounded, glossy feel. */}
+      <div className={`h-full rounded-full ${FILL[tone]} shadow-[inset_0_4px_0_rgb(255_255_255/0.25)] motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-out`} style={{ width: `${pct}%` }} />
     </div>
   )
 }
@@ -29,8 +27,8 @@ export function GoalRing({ value, goal, size = 40 }: { value: number; goal: numb
   const r = 16, c = 2 * Math.PI * r, f = Math.min(1, value / goal)
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden>
-      <circle cx="20" cy="20" r={r} fill="none" strokeWidth="5" className="stroke-track" />
-      <circle cx="20" cy="20" r={r} fill="none" strokeWidth="5" strokeLinecap="round" className="stroke-ring-progress"
+      <circle cx="20" cy="20" r={r} fill="none" strokeWidth="6" className="stroke-track" />
+      <circle cx="20" cy="20" r={r} fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-ring-progress"
         strokeDasharray={c} strokeDashoffset={c * (1 - f)} transform="rotate(-90 20 20)" />
     </svg>
   )
@@ -56,11 +54,11 @@ export function Screen({ children, className = '', wide = false }: { children: R
 /** Error/incorrect banner: crimson only as a filled strip and icon disc (never thin lines), always with an icon and a label. */
 export function Alert({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div role="alert" className="overflow-hidden rounded-xl bg-surface">
+    <div role="alert" className="card overflow-hidden">
       <div className="h-2 bg-danger" />
       <div className="flex gap-3 p-4">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-danger text-on-danger"><XIcon className="size-4" /></span>
-        <div><p className="font-semibold">{title}</p>{children && <div className="text-text-muted">{children}</div>}</div>
+        <div><p className="font-extrabold">{title}</p>{children && <div className="text-text-muted">{children}</div>}</div>
       </div>
     </div>
   )

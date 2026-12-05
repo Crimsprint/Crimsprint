@@ -35,8 +35,8 @@ function Ring({ value }: { value: number }) {
   const r = 46, c = 2 * Math.PI * r
   return (
     <svg viewBox="0 0 100 100" className="pointer-events-none absolute -inset-2.5 size-[calc(100%+1.25rem)]" aria-hidden>
-      <circle cx="50" cy="50" r={r} fill="none" strokeWidth="6" className="stroke-track" />
-      <circle cx="50" cy="50" r={r} fill="none" strokeWidth="6" strokeLinecap="round" className="stroke-ring-progress"
+      <circle cx="50" cy="50" r={r} fill="none" strokeWidth="7" className="stroke-track" />
+      <circle cx="50" cy="50" r={r} fill="none" strokeWidth="7" strokeLinecap="round" className="stroke-ring-progress"
         strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(value, 0.04))} transform="rotate(-90 50 50)" />
     </svg>
   )
@@ -66,13 +66,13 @@ function Popover({ n, unit, busy, onStart, onClaim, close }: {
     </Button>
   }
   return (
-    <div id={`pop-${n.key}`} role="group" aria-label={title(n)} className="relative z-10 mx-auto mt-3 w-full max-w-xs space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
+    <div id={`pop-${n.key}`} role="group" aria-label={title(n)} className="card relative z-10 mx-auto mt-5 w-full max-w-xs space-y-3 p-4 shadow-lg motion-safe:animate-rise">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="font-bold">{title(n)}</p>
+          <p className="text-lg font-extrabold leading-tight">{title(n)}</p>
           <p className="text-sm text-text-muted">{subtitle(n)}</p>
         </div>
-        <button onClick={close} aria-label="Close" className="grid size-8 shrink-0 place-items-center rounded-full"><XIcon className="size-4" /></button>
+        <button onClick={close} aria-label="Close" className="-m-1 grid size-11 shrink-0 place-items-center rounded-full hover:bg-nav-active"><XIcon className="size-4" /></button>
       </div>
       {body}
     </div>
@@ -86,16 +86,17 @@ function UnitBlock({ unit, section, openKey, setOpenKey, busy, onStart, onClaim,
   const half = Math.floor(unit.nodes.length / 2)
   return (
     <section aria-labelledby={`unit-${unit.id}`}>
-      <header className={`sticky top-0 z-20 flex items-center justify-between gap-3 rounded-2xl p-4 ${unit.unlocked ? 'bg-primary text-on-primary' : 'bg-locked-bg text-on-locked'}`}>
+      <header className={`sticky top-2 z-20 flex items-center justify-between gap-3 rounded-[1.25rem] p-4 ${unit.unlocked
+        ? 'bg-primary text-on-primary shadow-[0_4px_0_var(--color-primary-edge)]' : 'bg-locked-bg text-on-locked shadow-[0_4px_0_var(--color-locked-edge)]'}`}>
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest">Section {SECTION_NO[section]}, Unit {unit.number}</p>
-          <h2 id={`unit-${unit.id}`} className="text-xl font-bold">{unit.title}</h2>
+          <p className="text-xs font-extrabold uppercase tracking-widest">Section {SECTION_NO[section]}, Unit {unit.number}</p>
+          <h2 id={`unit-${unit.id}`} className="text-xl font-black leading-tight">{unit.title}</h2>
         </div>
-        <button onClick={() => onTips(unit)} className="shrink-0 rounded-xl border-2 border-current px-3 py-2 text-sm font-bold uppercase tracking-widest">
+        <button onClick={() => onTips(unit)} className="min-h-11 shrink-0 rounded-xl border-2 border-current px-3 text-sm font-extrabold uppercase tracking-widest hover:bg-[rgb(255_255_255/0.12)]">
           Tips<span className="sr-only"> for {unit.title}</span>
         </button>
       </header>
-      <ol className="mt-16 space-y-6 pb-4">
+      <ol className="mt-16 space-y-7 pb-4">
         {unit.nodes.map((n, i) => {
           const x = nodeOffset(i)
           const side = x > 0 || (x === 0 && flip) ? 'left' : 'right'
@@ -105,7 +106,7 @@ function UnitBlock({ unit, section, openKey, setOpenKey, busy, onStart, onClaim,
             <li key={n.key} className="relative">
               <div className="relative mx-auto size-[72px]" style={{ transform: `translateX(${x}px)` }}>
                 {current && (
-                  <span className="absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-border bg-surface px-3 py-1 text-sm font-bold uppercase tracking-widest motion-safe:animate-bob" aria-hidden>
+                  <span className="absolute -top-12 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-border bg-surface px-3 py-1 text-sm font-black uppercase tracking-widest text-brand shadow-[0_3px_0_var(--color-border-strong)] after:absolute after:left-1/2 after:top-full after:-mt-px after:size-2.5 after:-translate-x-1/2 after:-translate-y-1/2 after:rotate-45 after:border-b-2 after:border-r-2 after:border-border after:bg-surface motion-safe:animate-bob" aria-hidden>
                     Start
                   </span>
                 )}
@@ -113,11 +114,11 @@ function UnitBlock({ unit, section, openKey, setOpenKey, busy, onStart, onClaim,
                 <button id={`node-${n.key}`} data-current={current || undefined} aria-expanded={open} aria-controls={open ? `pop-${n.key}` : undefined}
                   aria-label={`${title(n)}, ${subtitle(n)}: ${STATE_TEXT[n.state]}`}
                   onClick={() => setOpenKey(open ? null : n.key)}
-                  className={`relative grid size-full place-items-center rounded-full ${{
-                    done: 'bg-primary text-on-primary',
-                    current: 'bg-primary text-on-primary',
-                    available: 'border-2 border-border bg-surface text-text',
-                    locked: 'bg-locked-bg text-locked',
+                  className={`node relative grid size-full place-items-center rounded-full ${{
+                    done: 'node-gloss bg-primary text-on-primary [--node-edge:var(--color-primary-edge)]',
+                    current: 'node-gloss bg-primary text-on-primary [--node-edge:var(--color-primary-edge)]',
+                    available: 'border-2 border-border bg-surface text-text [--node-edge:var(--color-border-strong)]',
+                    locked: 'bg-locked-bg text-locked [--node-edge:var(--color-locked-edge)]',
                   }[n.state]}`}>
                   {n.state === 'done' ? <Check className="size-8" /> : n.state === 'locked' ? <Lock className="size-7" /> : <KindIcon kind={n.kind} className="size-8" />}
                 </button>
@@ -161,7 +162,7 @@ export function Path({ units, section, busy, onStart, onClaim, sleepy = false }:
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-text-muted">Section {SECTION_NO[section]}, Unit {tips.number}</p>
-              <h2 id="tips-title" className="text-xl font-bold">Tips: {tips.title}</h2>
+              <h2 id="tips-title" className="text-xl font-extrabold">Tips: {tips.title}</h2>
             </div>
             <button onClick={() => dialog.current?.close()} aria-label="Close tips" className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-border"><XIcon className="size-4" /></button>
           </div>

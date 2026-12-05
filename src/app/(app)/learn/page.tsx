@@ -101,23 +101,23 @@ export default function Learn() {
           {diagnostic}
         </div>
 
-        <div role="group" aria-label="Section" className="grid grid-cols-2 gap-2 rounded-2xl border-2 border-border bg-surface p-1">
+        <div role="group" aria-label="Section" className="grid grid-cols-2 gap-2 card p-1">
           {TRACKS.map((t) => (
             <button key={t.id} aria-pressed={track === t.id} onClick={() => pick(t.id)}
-              className={`min-h-11 rounded-xl px-2 text-sm font-bold ${track === t.id ? 'bg-primary text-on-primary' : ''}`}>
+              className={`min-h-11 rounded-xl px-2 text-sm font-extrabold ${track === t.id ? 'bg-primary text-on-primary shadow-[0_3px_0_var(--color-primary-edge)]' : 'text-text-muted hover:bg-nav-active hover:text-text'}`}>
               {t.name}
             </button>
           ))}
         </div>
 
         {atRisk && (
-          <section aria-label="Streak at risk" className="flex items-center gap-4 rounded-2xl border-2 border-border bg-surface p-4">
+          <section aria-label="Streak at risk" className="flex items-center gap-4 card p-4">
             <Mascot pose="sleeping" size={72} />
-            <p><span className="font-semibold">Your {home.profile.streak}-day streak ends at midnight.</span> One lesson keeps it going.</p>
+            <p><span className="font-extrabold">Your {home.profile.streak}-day streak ends at midnight.</span> One lesson keeps it going.</p>
           </section>
         )}
         {error && <Alert title="Something went wrong">{error}</Alert>}
-        <p role="status" className={notice ? 'rounded-xl bg-success p-3 font-semibold text-on-success' : 'sr-only'}>{notice}</p>
+        <p role="status" className={notice ? 'rounded-xl bg-success p-3 font-bold text-on-success' : 'sr-only'}>{notice}</p>
 
         <Path units={units} section={track} busy={busy} onStart={start} onClaim={claim} sleepy={atRisk} />
       </main>

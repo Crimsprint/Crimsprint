@@ -42,25 +42,25 @@ export default function ShopPage() {
   return (
     <Screen wide className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-bold">Shop</h1>
-        <p className="text-lg font-bold">{p.coins} {CURRENCY}</p>
+        <h1 className="text-3xl font-black">Shop</h1>
+        <p className="rounded-full bg-honey px-4 py-1.5 text-lg font-black text-on-honey shadow-[0_3px_0_var(--color-honey-edge)]">{p.coins} {CURRENCY}</p>
       </div>
       <p className="text-text-muted">Earn {CURRENCY} from unit chests and quests. Everything here is bought with {CURRENCY}; there is nothing to buy with real money.</p>
       {error && <Alert title="Couldn’t buy that">{error}</Alert>}
-      <p role="status" className={status ? 'rounded-xl bg-success p-3 font-semibold text-on-success' : 'sr-only'}>{status}</p>
+      <p role="status" className={status ? 'rounded-2xl bg-success p-3 font-extrabold text-on-success motion-safe:animate-rise' : 'sr-only'}>{status}</p>
 
       <section aria-labelledby="power" className="space-y-3">
-        <h2 id="power" className="text-xl font-bold">Power-ups</h2>
+        <h2 id="power" className="text-xl font-extrabold">Power-ups</h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           {POWER_UPS.map((u) => {
             const price = p.prices[u.item], full = held(u.item) >= limit(u.item)
             return (
-              <li key={u.item} className="flex flex-col gap-3 rounded-2xl border-2 border-border bg-surface p-4">
-                <span className="grid size-12 place-items-center rounded-xl bg-primary text-on-primary">{u.icon}</span>
+              <li key={u.item} className="flex flex-col gap-3 card p-4">
+                <span className="grid size-14 place-items-center rounded-2xl bg-primary text-on-primary shadow-[0_4px_0_var(--color-primary-edge)]">{u.icon}</span>
                 <div className="flex-1">
-                  <h3 className="font-semibold">{u.name}</h3>
+                  <h3 className="font-extrabold">{u.name}</h3>
                   <p className="text-sm text-text-muted">{u.what}</p>
-                  <p className="mt-1 text-sm">{price} {CURRENCY} · you have {held(u.item)} of {limit(u.item)}</p>
+                  <p className="mt-1 text-sm font-bold">{price} {CURRENCY} · you have {held(u.item)} of {limit(u.item)}</p>
                 </div>
                 <Button disabled={busy || full || p.coins < price} onClick={() => buy(u.item, u.name)}>
                   {full ? 'Full' : p.coins < price ? `Need ${price - p.coins} more` : `${price} ${CURRENCY}`}<span className="sr-only">: {u.name}, {price} {CURRENCY}</span>
@@ -71,10 +71,10 @@ export default function ShopPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="wardrobe" className="space-y-2 rounded-2xl border-2 border-border bg-surface p-4">
-        <h2 id="wardrobe" className="text-xl font-bold">Avatar items</h2>
+      <section aria-labelledby="wardrobe" className="space-y-2 card p-4">
+        <h2 id="wardrobe" className="text-xl font-extrabold">Avatar items</h2>
         <p className="text-text-muted">Try on clothes and accessories in the dressing room.</p>
-        <Link href="/dressing-room" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Open dressing room</Link>
+        <Link href="/dressing-room" className="btn btn-secondary mt-1">Open dressing room</Link>
       </section>
     </Screen>
   )

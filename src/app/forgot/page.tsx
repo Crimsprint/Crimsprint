@@ -62,7 +62,7 @@ export default function Forgot() {
   )
   return (
     <AuthCard title="Choose a new password" links={<>
-      <button type="button" onClick={() => send()} disabled={wait > 0 || busy} className="font-semibold underline disabled:font-normal disabled:no-underline">
+      <button type="button" onClick={() => send()} disabled={wait > 0 || busy} className="font-bold underline disabled:font-normal disabled:no-underline">
         {wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}
       </button>
       <button type="button" onClick={() => { setSent(0); setCode(''); setError('') }} className="underline">Wrong email? Go back</button>

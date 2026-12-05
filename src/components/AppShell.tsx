@@ -56,8 +56,10 @@ const MOBILE = NAV.filter((n) => n.href !== '/shop')
 const inside = (path: string, href: string) => path === href || path.startsWith(`${href}/`)
 
 const item = (active: boolean) =>
-  `flex min-h-12 w-full items-center gap-4 rounded-xl border-2 px-3 text-sm font-bold uppercase tracking-widest md:justify-center lg:justify-start ${
-    active ? 'border-nav-active-border bg-nav-active' : 'border-transparent hover:bg-nav-active'}`
+  `flex min-h-12 w-full items-center gap-4 rounded-2xl border-2 px-3 text-sm font-extrabold uppercase tracking-wider md:justify-center lg:justify-start motion-safe:transition-colors ${
+    active ? 'border-nav-active-border bg-nav-active' : 'border-transparent text-text-muted hover:bg-nav-active hover:text-text'}`
+/** Nav icons pick up the brand color when their page is open. */
+const iconTone = (active: boolean) => (active ? 'text-brand' : '')
 
 /** The More pages this account can open (Classes only for the classes pilot). */
 export const moreLinks = (classPilot: boolean) => MORE.filter((m) => !('pilotOnly' in m) || classPilot)
@@ -71,14 +73,14 @@ function More({ active }: { active: boolean }) {
       onKeyDown={(e) => { if (e.key === 'Escape' && open) { setOpen(false); button.current?.focus() } }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
       <button ref={button} aria-expanded={open} aria-controls="more-menu" title="More" onClick={() => setOpen(!open)} className={item(active)}>
-        <NavIcon name="more" className="size-7 shrink-0" />
+        <NavIcon name="more" className={`size-7 shrink-0 ${iconTone(active)}`} />
         <span className="md:sr-only lg:not-sr-only">More</span>
       </button>
       {open && (
-        <ul id="more-menu" className="absolute bottom-0 left-full z-30 ml-2 w-56 space-y-1 rounded-2xl border-2 border-border bg-surface p-2">
+        <ul id="more-menu" className="card absolute bottom-0 left-full z-30 ml-2 w-56 space-y-1 p-2 shadow-lg motion-safe:animate-rise">
           {moreLinks(classPilot).map((m) => (
             <li key={m.href}>
-              <Link href={m.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 font-semibold hover:bg-nav-active">{m.label}</Link>
+              <Link href={m.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-xl px-3 font-bold hover:bg-nav-active">{m.label}</Link>
             </li>
           ))}
         </ul>
@@ -121,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav aria-label="Main" className="fixed inset-y-0 left-0 z-20 hidden w-20 flex-col gap-1 border-r-2 border-border bg-sidebar px-2 py-6 md:flex lg:w-60 lg:px-4">
         <Link href="/learn" className="mb-6 flex items-center gap-3 rounded-xl px-2 md:justify-center lg:justify-start">
           <Image src="/mascot/raccoon-head.png" alt="Crimsprint raccoon mascot" width={44} height={44} priority className="size-11" />
-          <span aria-hidden className="hidden text-2xl font-bold tracking-tight lg:inline">Crimsprint</span>
+          <span aria-hidden className="hidden text-[1.7rem] font-black tracking-tight lg:inline">Crimsprint</span>
         </Link>
         <ul className="space-y-1">
           {NAV.map((n) => {
@@ -129,7 +131,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             return (
               <li key={n.href}>
                 <Link href={n.href} aria-current={active ? 'page' : undefined} title={n.label} className={item(active)}>
-                  <NavIcon name={n.icon} className="size-7 shrink-0" />
+                  <NavIcon name={n.icon} className={`size-7 shrink-0 ${iconTone(active)}`} />
                   <span className="md:sr-only lg:not-sr-only">{n.label}</span>
                 </Link>
               </li>
@@ -146,8 +148,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             return (
               <li key={n.href}>
                 <Link href={n.href} aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 border-t-4 text-[11px] font-semibold ${active ? 'border-nav-active-border bg-nav-active' : 'border-transparent'}`}>
-                  <NavIcon name={n.icon} className="size-6" />
+                  className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? 'font-extrabold' : 'font-bold text-text-muted'}`}>
+                  {/* The open tab's icon sits in a tinted pill with a brand-colored outline. */}
+                  <span className={`grid h-8 w-14 place-items-center rounded-full border-2 ${active ? 'border-nav-active-border bg-nav-active' : 'border-transparent'}`}>
+                    <NavIcon name={n.icon} className={`size-6 ${iconTone(active)}`} />
+                  </span>
                   {n.label}
                 </Link>
               </li>
@@ -157,9 +162,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       <div className="flex flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-20 lg:pl-60">
-        <header className="flex min-h-12 items-center justify-between gap-3 border-b border-border bg-surface px-4 md:px-6">
-          <span className="text-xs font-semibold text-text-muted">{exam === 'psat' ? EXAM_PROFILES[exam].label : ''}</span>
-          <Link href="/dressing-room" aria-label="Open dressing room" className="flex min-h-11 items-center gap-2 rounded-lg px-1 text-xs font-semibold">
+        <header className="flex min-h-14 items-center justify-between gap-3 border-b-2 border-border bg-surface px-4 md:px-6">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-text-muted">{exam === 'psat' ? EXAM_PROFILES[exam].label : ''}</span>
+          <Link href="/dressing-room" aria-label="Open dressing room" className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-extrabold hover:bg-nav-active">
             <Avatar {...avatar} size={32} />
             <span className="hidden sm:inline">Dressing room</span>
           </Link>

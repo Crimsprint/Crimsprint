@@ -19,9 +19,9 @@ export function ReportItem({ itemId }: { itemId: string }) {
         <label className="flex-1">
           <span className="sr-only">What’s wrong with this question?</span>
           <input required maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="What’s wrong?"
-            className="min-h-10 w-full rounded-lg border-2 border-border bg-surface px-2 text-text" />
+            className="min-h-10 w-full field px-2 text-text" />
         </label>
-        <button disabled={state === 'sending'} className="min-h-10 rounded-lg border-2 border-border bg-surface px-3 font-semibold text-text">Send</button>
+        <button disabled={state === 'sending'} className="min-h-10 rounded-lg border-2 border-border bg-surface px-3 font-bold text-text">Send</button>
       </form>
       {state === 'error' && <p role="alert" className="mt-1">Couldn’t send. Try again.</p>}
     </details>

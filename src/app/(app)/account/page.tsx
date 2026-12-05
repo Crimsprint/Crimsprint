@@ -27,18 +27,18 @@ export default function Account() {
 
   return (
     <Screen wide className="space-y-6">
-      <h1 className="text-2xl font-bold">Account</h1>
-      <section className="rounded-2xl border-2 border-border bg-surface p-4">
-        <h2 className="font-semibold">Signed in as</h2>
+      <h1 className="text-3xl font-black">Account</h1>
+      <section className="card p-4">
+        <h2 className="font-extrabold">Signed in as</h2>
         <p className="break-all text-text-muted">{email || '…'}</p>
         <p className="mt-1 text-sm text-text-muted">Only you can see your email. Leaderboards show your display name.</p>
       </section>
-      <form onSubmit={change} className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
-        <h2 className="font-semibold">Change password</h2>
+      <form onSubmit={change} className="space-y-3 card p-4">
+        <h2 className="font-extrabold">Change password</h2>
         <PasswordField label="New password" autoComplete="new-password" value={pw} onChange={(v) => { setPw(v); setState('idle') }}
           error={tried && pw.length < MIN_PASSWORD ? `Use at least ${MIN_PASSWORD} characters.` : undefined} hint={`At least ${MIN_PASSWORD} characters.`} />
         {error && <Alert title="Couldn’t change your password">{error}</Alert>}
-        {state === 'saved' && <p role="status" className="font-semibold">Password changed.</p>}
+        {state === 'saved' && <p role="status" className="font-bold">Password changed.</p>}
         <Button type="submit" variant="secondary" className="w-full" disabled={state === 'busy'}>Change password</Button>
       </form>
       <Button className="w-full" onClick={signOut}>Sign out</Button>

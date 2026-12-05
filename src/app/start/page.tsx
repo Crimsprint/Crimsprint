@@ -21,7 +21,7 @@ export default function StartPage() {
   return (
     <Screen className="flex flex-col items-center gap-5 text-center">
       <Mascot pose="celebrating" size={120} priority />
-      <h1 className="text-2xl font-bold">Find your starting point</h1>
+      <h1 className="text-3xl font-black">Find your starting point</h1>
       <p>A 24-question diagnostic covers all 8 SAT domains and adapts as you go. It takes about 25 minutes, and it moves you ahead in the units you already know.</p>
       {error && <div className="w-full text-left"><Alert title="Couldn’t start">{error}</Alert></div>}
       <Button className="w-full" onClick={diagnostic} disabled={busy}>Take the diagnostic</Button>

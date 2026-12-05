@@ -29,7 +29,7 @@ export default function MockHome() {
 
   return (
     <Screen wide className="space-y-5">
-      <h1 className="text-2xl font-bold">{exam === 'psat' ? 'Full-length PSAT/NMSQT mock test' : 'Full-length mock test'}</h1>
+      <h1 className="text-3xl font-black">{exam === 'psat' ? 'Full-length PSAT/NMSQT mock test' : 'Full-length mock test'}</h1>
       <ul className="space-y-1 text-text-muted">
         <li>• Reading and Writing: 2 modules, 27 questions and 32 minutes each</li>
         <li>• 10-minute break</li>
@@ -37,19 +37,19 @@ export default function MockHome() {
         <li>• Module 2 adapts to how you did on Module 1</li>
         <li>• You can move freely within a module but can’t go back to an earlier one</li>
       </ul>
-      <p className="rounded-xl bg-surface p-4 text-sm">{exam === 'psat' ? PSAT_SCORE_NOTICE : <>You’ll get an <b>estimated</b> score range. It is not an official College Board score.</>}</p>
+      <p className="card p-4 text-sm">{exam === 'psat' ? PSAT_SCORE_NOTICE : <>You’ll get an <b>estimated</b> score range. It is not an official College Board score.</>}</p>
       {error && <Alert title="Something went wrong">{error}</Alert>}
       <Button className="w-full" onClick={start} disabled={busy}>Start mock test</Button>
       <p className="-mt-3 text-center text-sm text-text-muted">About 2 hours 25 minutes, including the break</p>
       {mocks && mocks.length > 0 && (
         <section className="space-y-2">
-          <h2 className="font-semibold">Your mock tests</h2>
+          <h2 className="font-extrabold">Your mock tests</h2>
           {mocks.map((m) => (
-            <Link key={m.id} href={`/mock/${m.id}`} className="flex justify-between rounded-xl border-2 border-border bg-surface p-3">
+            <Link key={m.id} href={`/mock/${m.id}`} className="card flex min-h-12 items-center justify-between p-3 hover:bg-nav-active">
               <span>{new Date(m.created_at).toLocaleDateString()}
                 {(exam === 'psat' || m.exam_target === 'psat') && <span className="ml-2 text-xs text-text-muted">{EXAM_PROFILES[m.exam_target].tag}</span>}
               </span>
-              <span className="font-semibold">{m.result ? `${m.result.total.low}–${m.result.total.high}` : m.status === 'break' ? 'On break, resume' : 'In progress, resume'}</span>
+              <span className="font-bold">{m.result ? `${m.result.total.low}–${m.result.total.high}` : m.status === 'break' ? 'On break, resume' : 'In progress, resume'}</span>
             </Link>
           ))}
         </section>

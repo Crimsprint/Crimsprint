@@ -19,9 +19,9 @@ function Options<T extends string | number>({ name, legend, value, onChange, opt
     <fieldset className="space-y-3">
       <legend className="sr-only">{legend}</legend>
       {options.map((o) => (
-        <label key={o.value} className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 border-border bg-surface px-4 has-[:checked]:border-text has-[:checked]:bg-surface-muted">
+        <label key={o.value} className="tile flex min-h-14 cursor-pointer items-center gap-3 px-4 font-bold hover:bg-nav-active has-[:checked]:border-nav-active-border has-[:checked]:bg-nav-active">
           {/* Explicit name and value: some screen readers announced these as "on". */}
-          <input type="radio" name={name} value={String(o.value)} aria-labelledby={`${uid}-${o.value}`} className="size-5 accent-[var(--color-text)]"
+          <input type="radio" name={name} value={String(o.value)} aria-labelledby={`${uid}-${o.value}`} className="size-5 accent-brand"
             checked={value === o.value} onChange={() => onChange(o.value)} />
           <span id={`${uid}-${o.value}`} className="flex flex-1">{o.label}</span>
         </label>
@@ -90,7 +90,7 @@ function Onboarding() {
       </div>
 
       {step === 'exam' && <>
-        <h1 className="text-2xl font-bold">Which test are you preparing for?</h1>
+        <h1 className="text-3xl font-black">Which test are you preparing for?</h1>
         <Options name="exam" legend="Which test are you preparing for?" value={exam} options={EXAM_OPTIONS}
           onChange={(value) => {
             if (value !== exam) { setCurrent(''); setTarget('') }
@@ -99,16 +99,16 @@ function Onboarding() {
       </>}
 
       {step === 'goal' && <>
-        <h1 className="text-2xl font-bold">Is this your first {examLabel}?</h1>
+        <h1 className="text-3xl font-black">Is this your first {examLabel}?</h1>
         <Options name="goal" legend={`Is this your first ${examLabel}?`} value={goal} onChange={setGoal} options={[{ value: 'first', label: 'Yes, it’s my first time' }, { value: 'retake', label: 'No, I’m retaking it' }]} />
       </>}
 
       {step === 'date' && <>
-        <h1 className="text-2xl font-bold">When is your test?</h1>
+        <h1 className="text-3xl font-black">When is your test?</h1>
         <label className="block">
           <span className="mb-2 block text-text-muted">Test date</span>
           <input type="date" value={date} disabled={noDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)}
-            className="min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4" />
+            className="min-h-12 w-full field px-4" />
         </label>
         <label className="flex items-center gap-3">
           <input type="checkbox" value="no-date" aria-labelledby="no-date" className="size-5" checked={noDate} onChange={(e) => setNoDate(e.target.checked)} />
@@ -117,11 +117,11 @@ function Onboarding() {
       </>}
 
       {step === 'scores' && <>
-        <h1 className="text-2xl font-bold">What score are you aiming for?</h1>
+        <h1 className="text-3xl font-black">What score are you aiming for?</h1>
         {[['Current or recent score (optional)', current, setCurrent], ['Target score', target, setTarget]].map(([label, v, set]) => (
           <label key={label as string} className="block">
             <span className="mb-2 block text-text-muted">{label as string}</span>
-            <select value={v as string} onChange={(e) => (set as (s: string) => void)(e.target.value)} className="min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4">
+            <select value={v as string} onChange={(e) => (set as (s: string) => void)(e.target.value)} className="min-h-12 w-full field px-4">
               <option value="">Select…</option>
               {scoreOptions(exam ?? 'sat').map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
@@ -131,7 +131,7 @@ function Onboarding() {
       </>}
 
       {step === 'daily' && <>
-        <h1 className="text-2xl font-bold">Pick a daily goal</h1>
+        <h1 className="text-3xl font-black">Pick a daily goal</h1>
         <Options name="daily" legend="Daily goal" value={daily} onChange={setDaily} options={GOALS.map((g) => ({
           value: g.pts, label: <span className="flex w-full justify-between"><b>{g.min} min / day</b>{' '}<span className="text-text-muted">{g.label}</span></span>,
         }))} />

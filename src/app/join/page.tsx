@@ -74,19 +74,19 @@ export default function JoinPage() {
   if (step === 'signed-out') return (
     <AuthCard title="Join a class">
       <p className="text-center">Sign in or create a free account first. {code && <>We’ll keep your code <b className="font-mono">{code}</b> ready on this device for a day.</>}</p>
-      <Link href="/login?next=/join" className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 font-semibold uppercase tracking-wide text-on-primary">Sign in</Link>
-      <Link href="/signup" className="flex min-h-12 items-center justify-center rounded-xl border-2 border-border bg-surface px-5 font-semibold uppercase tracking-wide">Create account</Link>
+      <Link href="/login?next=/join" className="btn btn-primary">Sign in</Link>
+      <Link href="/signup" className="btn btn-secondary">Create account</Link>
     </AuthCard>
   )
 
   if (step === 'not-pilot') return (
-    <AuthCard title="Classes are coming soon" links={<Link href="/learn" className="font-semibold underline">Back to learning</Link>}>
+    <AuthCard title="Classes are coming soon" links={<Link href="/learn" className="font-bold underline">Back to learning</Link>}>
       <p className="text-center">Classes are in a small test right now and aren’t open for your account yet.</p>
     </AuthCard>
   )
 
   if (step === 'under-13') return (
-    <AuthCard title="Classes aren’t available" links={<Link href="/learn" className="font-semibold underline">Back to learning</Link>}>
+    <AuthCard title="Classes aren’t available" links={<Link href="/learn" className="font-bold underline">Back to learning</Link>}>
       <p className="text-center">Joining a class is for learners 13 and older. You can keep practicing on your own.</p>
     </AuthCard>
   )
@@ -103,11 +103,11 @@ export default function JoinPage() {
   )
 
   return (
-    <AuthCard title="Join a class" links={<Link href="/classes" className="font-semibold underline">My classes</Link>}>
+    <AuthCard title="Join a class" links={<Link href="/classes" className="font-bold underline">My classes</Link>}>
       {error && <Alert title="Couldn’t join">{error}</Alert>}
       <form onSubmit={join} className="flex flex-col gap-3">
         <Field label="Class code" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters"
-          autoComplete="off" spellCheck={false} maxLength={9} className="min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4 font-mono text-xl tracking-[0.2em] uppercase"
+          autoComplete="off" spellCheck={false} maxLength={9} className="min-h-12 w-full field px-4 font-mono text-xl tracking-[0.2em] uppercase"
           error={code && !normalized && code.replace(/[\s-]/g, '').length >= 6 ? 'Codes are 6 letters and numbers.' : undefined} />
         <Field label="Class nickname (optional)" value={nickname} onChange={(e) => setNickname(e.target.value)}
           maxLength={NICKNAME_MAX + 8} autoComplete="off" error={nickProblem ?? undefined} />

@@ -27,7 +27,7 @@ export function AssignedWorkList({ items, showClass }: { items: AssignedWork[]; 
 
   return (
     <>
-      {error && <p role="alert" className="text-sm font-semibold">⚠ {error}</p>}
+      {error && <p role="alert" className="text-sm font-bold">⚠ {error}</p>}
       <ul className="divide-y divide-border">
         {items.map((w) => {
           const action = workAction(w)
@@ -36,13 +36,13 @@ export function AssignedWorkList({ items, showClass }: { items: AssignedWork[]; 
           return (
             <li key={w.id} className="space-y-2 py-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{w.title}</span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${t.status === 'in_progress' || t.status === 'done' ? 'bg-nav-active' : 'bg-locked-bg text-text-muted'}`}>
+                <span className="font-bold">{w.title}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${t.status === 'in_progress' || t.status === 'done' ? 'bg-nav-active' : 'bg-locked-bg text-text-muted'}`}>
                   {w.state === 'withdrawn' ? 'Withdrawn' : ATTEMPT_LABEL[t.status]}
                 </span>
-                {overdue && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-on-primary">Overdue</span>}
+                {overdue && <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-on-primary">Overdue</span>}
               </div>
-              {showClass && <p className="text-sm font-semibold text-text-muted">{w.class_title}</p>}
+              {showClass && <p className="text-sm font-bold text-text-muted">{w.class_title}</p>}
               <p className="text-sm text-text-muted">{summary(w)}</p>
               {w.opens_at && w.due_at && (
                 <p className="text-sm">
@@ -55,7 +55,7 @@ export function AssignedWorkList({ items, showClass }: { items: AssignedWork[]; 
               {w.kind === 'module' && t.status === 'not_started' && <p className="text-xs text-text-muted">Timed modules open in an upcoming update.</p>}
               {action && (
                 <button onClick={() => open(w)} disabled={busy !== null}
-                  className={`min-h-11 rounded-xl px-4 text-sm font-semibold uppercase tracking-wide disabled:opacity-50 ${action === 'results' ? 'border-2 border-border' : 'bg-primary text-on-primary'}`}>
+                  className={`btn min-h-11 px-4 text-sm ${action === 'results' ? 'btn-secondary' : 'btn-primary'}`}>
                   {busy === w.id ? 'Opening…' : ACTION[action]}
                 </button>
               )}

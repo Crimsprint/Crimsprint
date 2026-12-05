@@ -8,16 +8,16 @@ import { rpc } from '@/lib/supabase'
 const PAGE = 50
 function Badge({ a }: { a: Assignment }) {
   const strong = a.state === 'open' || a.state === 'late'
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${strong ? 'bg-nav-active' : 'bg-locked-bg text-text-muted'}`}>{STATE_LABEL[a.state]}</span>
+  return <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${strong ? 'bg-nav-active' : 'bg-locked-bg text-text-muted'}`}>{STATE_LABEL[a.state]}</span>
 }
 
 function Withdraw({ title, onConfirm, disabled }: { title: string; onConfirm: () => void; disabled: boolean }) {
   const [asking, setAsking] = useState(false)
-  if (!asking) return <button className="min-h-11 px-2 text-sm font-semibold underline" disabled={disabled} onClick={() => setAsking(true)} aria-label={`Withdraw ${title}`}>Withdraw</button>
+  if (!asking) return <button className="min-h-11 px-2 text-sm font-bold underline" disabled={disabled} onClick={() => setAsking(true)} aria-label={`Withdraw ${title}`}>Withdraw</button>
   return (
     <span className="flex flex-wrap items-center gap-2 text-sm">
       Stop all further work on it? Results so far are kept.
-      <button className="min-h-11 px-2 font-semibold underline" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>Withdraw</button>
+      <button className="min-h-11 px-2 font-bold underline" disabled={disabled} onClick={() => { setAsking(false); onConfirm() }}>Withdraw</button>
       <button className="min-h-11 px-2" onClick={() => setAsking(false)}>Cancel</button>
     </span>
   )
@@ -54,14 +54,14 @@ export function ClassAssignments({ classId, owner, archived }: { classId: string
   }
 
   return (
-    <section className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
+    <section className="space-y-3 card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Assignments</h2>
+        <h2 className="font-extrabold">Assignments</h2>
         {owner && !archived && (
-          <Link href={`/classes/${classId}/assign`} className="flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold uppercase tracking-wide text-on-primary">New assignment</Link>
+          <Link href={`/classes/${classId}/assign`} className="btn btn-primary min-h-11 px-4 text-sm">New assignment</Link>
         )}
       </div>
-      {error && <p role="alert" className="text-sm font-semibold">⚠ {error}</p>}
+      {error && <p role="alert" className="text-sm font-bold">⚠ {error}</p>}
       {items === null ? <p aria-live="polite">Loading…</p> : items.length === 0 ? (
         <p className="text-text-muted">{owner ? 'No assignments yet. Create one to get started.' : 'Your teacher hasn’t assigned anything yet.'}</p>
       ) : !owner ? <AssignedWorkList items={items as AssignedWork[]} /> : (
@@ -69,7 +69,7 @@ export function ClassAssignments({ classId, owner, archived }: { classId: string
           {items.map((a) => (
             <li key={a.id} className="space-y-1 py-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{a.title}</span>
+                <span className="font-bold">{a.title}</span>
                 <Badge a={a} />
               </div>
               <p className="text-sm text-text-muted">{summary(a)}</p>
@@ -82,7 +82,7 @@ export function ClassAssignments({ classId, owner, archived }: { classId: string
               {a.instructions && !owner && <p className="whitespace-pre-line text-sm">{a.instructions}</p>}
               {owner && (
                 <div className="flex flex-wrap gap-2">
-                  {a.state === 'draft' && !archived && <Link href={`/classes/${classId}/assign?a=${a.id}`} className="flex min-h-11 items-center px-2 text-sm font-semibold underline">Edit draft</Link>}
+                  {a.state === 'draft' && !archived && <Link href={`/classes/${classId}/assign?a=${a.id}`} className="flex min-h-11 items-center px-2 text-sm font-bold underline">Edit draft</Link>}
                   {a.published_at && !a.withdrawn_at && !archived && <Withdraw title={a.title} disabled={busy} onConfirm={() => withdraw(a)} />}
                 </div>
               )}
@@ -90,7 +90,7 @@ export function ClassAssignments({ classId, owner, archived }: { classId: string
           ))}
         </ul>
       )}
-      {more && <button className="min-h-11 text-sm font-semibold underline" disabled={busy} onClick={loadMore}>Show more</button>}
+      {more && <button className="min-h-11 text-sm font-bold underline" disabled={busy} onClick={loadMore}>Show more</button>}
     </section>
   )
 }

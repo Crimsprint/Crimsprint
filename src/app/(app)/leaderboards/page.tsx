@@ -24,7 +24,7 @@ function Divider({ up }: { up: boolean }) {
   return (
     <div aria-hidden className="flex items-center gap-3 px-4 py-2">
       <span className={`h-0.5 flex-1 ${up ? 'bg-zone-up' : 'bg-zone-down'}`} />
-      <span className={`rounded-full px-3 py-0.5 text-xs font-bold uppercase tracking-wide ${up ? 'bg-primary text-on-primary' : 'bg-locked-bg text-on-locked'}`}>
+      <span className={`rounded-full px-3 py-0.5 text-xs font-extrabold uppercase tracking-wide ${up ? 'bg-success text-on-success' : 'bg-locked-bg text-on-locked'}`}>
         {up ? '▲ Promotion zone' : '▼ Demotion zone'}
       </span>
       <span className={`h-0.5 flex-1 ${up ? 'bg-zone-up' : 'bg-zone-down'}`} />
@@ -35,15 +35,15 @@ function Divider({ up }: { up: boolean }) {
 function CrownRace({ members, previous_champion: previous, week_end, crown_rules }: RankedLeague) {
   const left = useCrownTimeLeft(previous?.crown_expires_at)
   const { title, detail } = crownBanner(week_end, crown_rules, members)
-  return <section aria-labelledby="crown-race" className="flex items-start gap-3 rounded-2xl border-2 border-border bg-surface p-4">
-    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-on-primary"><CrownIcon className="size-5" /></span>
+  return <section aria-labelledby="crown-race" className="flex items-start gap-3 card p-4">
+    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-honey text-on-honey shadow-[0_3px_0_var(--color-honey-edge)]"><CrownIcon className="size-5" /></span>
     <div>
-      <h2 id="crown-race" className="font-bold">{title}</h2>
+      <h2 id="crown-race" className="font-extrabold">{title}</h2>
       {detail && <p className="text-sm text-text-muted">{detail}</p>}
       {previous && left && !members.some((member) => member.profile_key === previous.profile_key) && (
         <p className="mt-2 flex flex-wrap items-center gap-x-2 text-sm">
           <CrownIcon className="size-4" /> Last week’s champion
-          <Link className="font-semibold underline underline-offset-2" href={`/leaderboards/profile?learner=${encodeURIComponent(previous.profile_key)}`}>{previous.name}</Link>
+          <Link className="font-bold underline underline-offset-2" href={`/leaderboards/profile?learner=${encodeURIComponent(previous.profile_key)}`}>{previous.name}</Link>
         </p>
       )}
     </div>
@@ -74,7 +74,7 @@ export default function Leaderboards() {
 
   if (league.opted_out) return (
     <Screen wide className="space-y-4">
-      <h1 className="text-2xl font-bold">Leagues are off</h1>
+      <h1 className="text-3xl font-black">Leagues are off</h1>
       <p className="text-text-muted">You won’t appear on weekly leaderboards.</p>
       <Button onClick={() => optOut(false)}>Join leagues</Button>
     </Screen>
@@ -87,35 +87,35 @@ export default function Leaderboards() {
   return (
     <Screen wide className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-bold">{league.tier_name} League</h1>
-        <p className="font-semibold">{timeLeft(utcDate(league.week_end))} left this week</p>
+        <h1 className="text-3xl font-black">{league.tier_name} League</h1>
+        <p className="rounded-full bg-honey px-3 py-1 text-sm font-extrabold text-on-honey">{timeLeft(utcDate(league.week_end))} left this week</p>
       </div>
       <p className="text-text-muted">
         Ranked by points this week.{league.promote > 0 && ` Top ${league.promote} move up.`}{league.demote > 0 && ` Bottom ${league.demote} move down.`}
       </p>
       <CrownRace {...league} />
-      <ol className="overflow-hidden rounded-2xl border-2 border-border bg-surface">
+      <ol className="overflow-hidden card">
         {league.members.map((m, i) => (
           <li key={m.profile_key}>
             {i === downFrom && i > 0 && <Divider up={false} />}
             <Link href={m.me ? '/profile' : `/leaderboards/profile?learner=${encodeURIComponent(m.profile_key)}`}
-              className={`flex min-h-14 items-center gap-2 px-3 py-3 hover:bg-nav-active focus-visible:-outline-offset-4 sm:gap-3 sm:px-4 ${m.me ? 'bg-surface-muted font-semibold' : ''}`}>
-              <span className="w-6 text-right tabular-nums">{i + 1}</span>
+              className={`flex min-h-14 items-center gap-2 px-3 py-3 hover:bg-nav-active focus-visible:-outline-offset-4 sm:gap-3 sm:px-4 ${m.me ? 'bg-brand-tint font-extrabold' : 'font-bold'}`}>
+              <span className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-extrabold tabular-nums ${['bg-honey text-on-honey', 'bg-locked-bg text-on-locked', 'bg-surface-muted text-text'][i] ?? ''}`}>{i + 1}</span>
               <Avatar {...m} size={32} />
               <span className="flex min-w-0 flex-1 items-center gap-2">
                 <span className="truncate">{m.name}{m.me && ' (you)'}</span>
                 <CrownBadge expiresAt={m.crown_expires_at} compact />
-                <span className="shrink-0 rounded border border-border px-1 text-[10px] font-semibold text-text-muted">{EXAM_PROFILES[m.exam_target ?? 'sat'].tag}</span>
+                <span className="shrink-0 rounded-md border-2 border-border px-1 text-[10px] font-extrabold text-text-muted">{EXAM_PROFILES[m.exam_target ?? 'sat'].tag}</span>
                 {i < upTo && <span className="sr-only">, promotion zone</span>}
                 {i >= downFrom && <span className="sr-only">, demotion zone</span>}
               </span>
-              <span className="shrink-0 tabular-nums">{m.points} pts</span>
+              <span className="shrink-0 font-extrabold tabular-nums">{m.points} pts</span>
             </Link>
             {i === upTo - 1 && i < n - 1 && <Divider up />}
           </li>
         ))}
       </ol>
-      <button onClick={() => optOut(true)} className="text-sm underline">Leave leagues</button>
+      <button onClick={() => optOut(true)} className="min-h-11 text-sm font-bold underline decoration-2 underline-offset-4">Leave leagues</button>
     </Screen>
   )
 }

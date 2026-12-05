@@ -32,9 +32,9 @@ function LeagueProfilePage({ handle }: { handle: string }) {
     return () => { active = false }
   }, [handle, validHandle])
 
-  const back = <Link href="/leaderboards" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">← Leaderboards</Link>
+  const back = <Link href="/leaderboards" className="inline-flex min-h-11 items-center font-bold underline underline-offset-4">← Leaderboards</Link>
   if (profile === undefined) return <Screen wide>{back}<p role="status">Loading…</p></Screen>
-  if (!profile) return <Screen wide>{back}<h1 className="text-2xl font-bold">Profile unavailable</h1></Screen>
+  if (!profile) return <Screen wide>{back}<h1 className="text-3xl font-black">Profile unavailable</h1></Screen>
 
   const earned = profile.achievements.map((code) => ACHIEVEMENTS[code]).filter(Boolean)
   return <Screen wide className="space-y-6">
@@ -42,25 +42,25 @@ function LeagueProfilePage({ handle }: { handle: string }) {
     <header className="flex items-center gap-4">
       <Avatar {...profile.avatar} crown_expires_at={profile.crown_expires_at} size={96} />
       <div className="min-w-0">
-        <h1 className="break-words text-2xl font-bold">{profile.display_name}</h1>
+        <h1 className="break-words text-3xl font-black">{profile.display_name}</h1>
         <CrownBadge expiresAt={profile.crown_expires_at} />
       </div>
     </header>
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <div className="rounded-xl border-2 border-border bg-surface p-4">
+      <div className="card p-4">
         <dt className="text-sm text-text-muted">League tier</dt>
-        <dd className="text-xl font-bold">{profile.league_tier}</dd>
+        <dd className="text-xl font-black">{profile.league_tier}</dd>
       </div>
-      <div className="rounded-xl border-2 border-border bg-surface p-4">
+      <div className="card p-4">
         <dt className="text-sm text-text-muted">Current streak</dt>
-        <dd className="text-xl font-bold">{profile.streak} {profile.streak === 1 ? 'day' : 'days'}</dd>
+        <dd className="text-xl font-black">{profile.streak} {profile.streak === 1 ? 'day' : 'days'}</dd>
       </div>
       <CrownCount count={profile.crowns_won} />
     </dl>
     <section aria-labelledby="earned-achievements" className="space-y-3">
-      <h2 id="earned-achievements" className="text-xl font-bold">Achievements</h2>
+      <h2 id="earned-achievements" className="text-xl font-extrabold">Achievements</h2>
       {earned.length ? <ul className="grid grid-cols-2 gap-3">
-        {earned.map((item) => <li className="rounded-xl bg-accent p-3 font-semibold text-on-accent" key={item.title}>{item.title}</li>)}
+        {earned.map((item) => <li className="rounded-xl bg-accent p-3 font-bold text-on-accent" key={item.title}>{item.title}</li>)}
       </ul> : <p className="text-text-muted">No achievements yet.</p>}
     </section>
   </Screen>

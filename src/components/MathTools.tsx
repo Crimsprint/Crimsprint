@@ -39,9 +39,9 @@ function Calculator() {
       <label className="block">
         <span className="sr-only">Expression</span>
         <input value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="e.g. 2sqrt(18) + 3^2" autoComplete="off"
-          className="min-h-12 w-full rounded-xl border-2 border-border bg-surface px-3 font-mono" />
+          className="min-h-12 w-full field px-3 font-mono" />
       </label>
-      <p aria-live="polite" className="min-h-7 font-mono text-xl font-semibold">{result && `= ${result}`}</p>
+      <p aria-live="polite" className="min-h-7 font-mono text-xl font-bold">{result && `= ${result}`}</p>
       <div className="flex flex-wrap gap-2">
         {['√(', 'π', '^', '(', ')', 'sin(', 'cos(', 'tan('].map((t) => (
           <button key={t} type="button" onClick={() => insert(t)} className="min-h-10 min-w-10 rounded-lg border-2 border-border bg-surface px-2 font-mono">{t}</button>
@@ -76,11 +76,11 @@ export function MathTools() {
       <div className="flex gap-2">
         {([['calc', 'Calculator'], ['ref', 'Reference']] as const).map(([k, label]) => (
           <button key={k} type="button" aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}
-            className={`min-h-10 rounded-full border-2 px-4 text-sm font-semibold ${open === k ? 'border-text bg-surface-muted' : 'border-border bg-surface'}`}>{label}</button>
+            className={`min-h-10 rounded-full border-2 px-4 text-sm font-bold ${open === k ? 'border-text bg-surface-muted' : 'border-border bg-surface'}`}>{label}</button>
         ))}
       </div>
       {open && (
-        <div className="rounded-xl border-2 border-border bg-surface p-4">
+        <div className="card p-4">
           {open === 'calc' ? <Calculator /> : (
             <ul className="space-y-2 text-sm">{FORMULAS.map((f) => <li key={f}><Tex text={f} /></li>)}</ul>
           )}

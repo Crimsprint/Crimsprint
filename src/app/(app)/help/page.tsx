@@ -12,10 +12,10 @@ const FAQ = [
 export default function HelpPage() {
   return (
     <Screen wide className="space-y-4">
-      <h1 className="text-2xl font-bold">Help</h1>
+      <h1 className="text-3xl font-black">Help</h1>
       {FAQ.map(([q, a]) => (
-        <details key={q} className="rounded-2xl border-2 border-border bg-surface p-4">
-          <summary className="cursor-pointer font-semibold">{q}</summary>
+        <details key={q} className="card p-4">
+          <summary className="cursor-pointer font-extrabold">{q}</summary>
           <p className="mt-2 text-text-muted">{a}</p>
         </details>
       ))}

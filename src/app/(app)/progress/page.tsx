@@ -39,27 +39,27 @@ export default function ProgressPage() {
 
   return (
     <Screen wide className="space-y-8">
-      <h1 className="text-2xl font-bold">{exam === 'psat' ? 'Your PSAT/NMSQT progress' : 'Your progress'}</h1>
+      <h1 className="text-3xl font-black">{exam === 'psat' ? 'Your PSAT/NMSQT progress' : 'Your progress'}</h1>
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border-2 border-border bg-surface p-4">
-          <p className="text-sm text-text-muted">Days to test</p>
-          <p className="text-3xl font-bold">{p.days_to_test ?? '–'}</p>
+        <div className="card p-4">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-text-muted">Days to test</p>
+          <p className="text-3xl font-black">{p.days_to_test ?? '–'}</p>
         </div>
-        <div className="rounded-xl border-2 border-border bg-surface p-4">
-          <p className="text-sm text-text-muted">Latest mock estimate</p>
-          <p className="text-3xl font-bold">{latest ? `${latest.low}–${latest.high}` : '–'}</p>
+        <div className="card p-4">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-text-muted">Latest mock estimate</p>
+          <p className="text-3xl font-black">{latest ? `${latest.low}–${latest.high}` : '–'}</p>
           {p.target_score && <p className="text-sm text-text-muted">Target {p.target_score}{latest ? ` · gap ${Math.max(0, p.target_score - latest.estimate)}` : ''}</p>}
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Last 30 days</h2>
+        <h2 className="text-xl font-extrabold">Last 30 days</h2>
         {(['rw', 'math'] as const).map((k) => {
           const s = p.sections?.[k]
           return (
-            <div key={k} className="rounded-xl border-2 border-border bg-surface p-4">
-              <p className="font-semibold">{NAMES[k]}</p>
+            <div key={k} className="card p-4">
+              <p className="font-extrabold">{NAMES[k]}</p>
               {s ? (
                 <p className="text-text-muted">{s.answered} answered · {pct(s.accuracy)} correct · {Math.round(s.median_seconds)}s median per question
                   ({label} pace {Math.round(PACE[k])}s{s.median_seconds > PACE[k] ? ', so speed up a little' : ''})</p>
@@ -82,7 +82,7 @@ export default function ProgressPage() {
           rows={mocks.map((m) => ({ label: new Date(m.completed_at).toLocaleDateString(), value: m.total.estimate }))} />
       )}
 
-      <p className="text-text-muted">Achievements are on your <Link href="/profile" className="font-semibold text-text underline">profile</Link>.</p>
+      <p className="text-text-muted">Achievements are on your <Link href="/profile" className="font-bold text-text underline">profile</Link>.</p>
     </Screen>
   )
 }

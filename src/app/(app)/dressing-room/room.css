@@ -14,8 +14,8 @@
 
 .dressing-room-heading { margin-bottom: 1.5rem; }
 .dressing-room-heading h1 {
-  font: 700 clamp(2.1rem, 5.3vw, 4.2rem)/.98 Georgia, 'Times New Roman', serif;
-  letter-spacing: -.055em;
+  font: 900 clamp(2.1rem, 5.3vw, 3.6rem)/1 var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -.03em;
   margin-block: .45rem .65rem;
 }
 .dressing-room-back { color: var(--wardrobe-muted); font-size: .9rem; }
@@ -30,14 +30,15 @@
 .dressing-room-layout { display: grid; align-items: start; gap: 1rem; }
 .dressing-room-preview, .dressing-room-catalog {
   min-width: 0;
-  border: 1px solid var(--wardrobe-edge);
+  border: 2px solid var(--wardrobe-edge);
+  border-bottom-width: 4px;
   border-radius: 1.5rem;
   background: var(--wardrobe-panel);
   padding: clamp(.8rem, 2vw, 1.35rem);
 }
 .dressing-room-preview-heading, .dressing-room-catalog-head { align-items: center; }
 .dressing-room-preview-heading { margin-bottom: .7rem; }
-.dressing-room-preview-heading h2, .dressing-room-catalog-head h2 { font: 700 clamp(1.32rem, 2.4vw, 1.7rem)/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
+.dressing-room-preview-heading h2, .dressing-room-catalog-head h2 { font: 900 clamp(1.32rem, 2.4vw, 1.6rem)/1.1 var(--font-sans), system-ui, sans-serif; letter-spacing: -.02em; }
 .dressing-room-preview-heading > span {
   border: 1px solid var(--wardrobe-edge);
   border-radius: 999px;

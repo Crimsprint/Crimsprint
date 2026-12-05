@@ -38,9 +38,9 @@ function Login() {
   return (
     <AuthCard title="Welcome back" links={<>
       <Link href="/forgot" className="underline">Forgot password?</Link>
-      <p>New here? <Link href="/onboarding" className="font-semibold underline">Get started</Link></p>
+      <p>New here? <Link href="/onboarding" className="font-bold underline">Get started</Link></p>
     </>}>
-      {params.get('expired') && <p role="status" className="rounded-xl border-2 border-border bg-surface p-3 text-center text-sm font-semibold">{EXPIRED_MESSAGE}</p>}
+      {params.get('expired') && <p role="status" className="card p-3 text-center text-sm font-bold">{EXPIRED_MESSAGE}</p>}
       <form onSubmit={submit} className="space-y-3">
         <Field label="Email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField autoComplete="current-password" value={pw} onChange={setPw} />

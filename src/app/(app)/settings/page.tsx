@@ -30,13 +30,13 @@ function TeacherMode() {
   }
 
   return (
-    <section aria-labelledby="teacher-mode" className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
+    <section aria-labelledby="teacher-mode" className="space-y-3 card p-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 id="teacher-mode" className="font-semibold">Teacher mode</h2>
+          <h2 id="teacher-mode" className="font-extrabold">Teacher mode</h2>
           <p className="text-sm text-text-muted">Create classes and share a join code with your students.</p>
         </div>
-        {on !== null && <span className="text-sm font-semibold">{on ? 'On' : 'Off'}</span>}
+        {on !== null && <span className="text-sm font-bold">{on ? 'On' : 'Off'}</span>}
       </div>
       {on === null && !error && <p aria-live="polite" className="text-sm">Loading…</p>}
       {on === false && (
@@ -50,7 +50,7 @@ function TeacherMode() {
       )}
       {on === true && (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Link href="/classes" className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-primary px-5 font-semibold uppercase tracking-wide text-on-primary">My classes</Link>
+          <Link href="/classes" className="btn btn-primary flex-1">My classes</Link>
           <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => change(false)}>Turn off</Button>
         </div>
       )}
@@ -106,11 +106,11 @@ export default function SettingsPage() {
 
   return (
     <Screen wide className="space-y-6">
-      <h1 className="text-2xl font-bold">Settings</h1>
+      <h1 className="text-3xl font-black">Settings</h1>
 
-      <section className="flex items-center justify-between rounded-2xl border-2 border-border bg-surface p-4">
+      <section className="flex items-center justify-between card p-4">
         <div>
-          <h2 className="font-semibold">Theme</h2>
+          <h2 className="font-extrabold">Theme</h2>
           <p className="text-sm text-text-muted">Switch between light and dark.</p>
         </div>
         <ThemeToggle />
@@ -120,11 +120,11 @@ export default function SettingsPage() {
 
       {!p ? (error ? <Alert title="Couldn’t load settings">{error}</Alert> : <p aria-live="polite">Loading…</p>) : (
         <form onSubmit={save} className="space-y-6">
-          <fieldset className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4" disabled={busy}>
-            <legend className="px-1 font-semibold">Which test are you preparing for?</legend>
+          <fieldset className="space-y-3 card p-4" disabled={busy}>
+            <legend className="px-1 font-bold">Which test are you preparing for?</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {EXAM_OPTIONS.map(({ value, label }) => (
-                <label key={value} className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-border px-3 has-[:checked]:border-nav-active-border has-[:checked]:bg-nav-active">
+                <label key={value} className="tile flex min-h-12 items-center gap-3 px-3 has-[:checked]:border-nav-active-border has-[:checked]:bg-nav-active">
                   <input type="radio" name="exam" value={value} checked={p.exam_target === value} onChange={() => changeExam(value)} />
                   {label}
                 </label>
@@ -133,15 +133,15 @@ export default function SettingsPage() {
             <label className="block">
               <span className="mb-1 block text-sm">Target score</span>
               <select value={p.target_score ?? ''} onChange={(e) => set({ target_score: e.target.value ? Number(e.target.value) : null })}
-                className="min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4">
+                className="min-h-12 w-full field px-4">
                 <option value="">Select…</option>
                 {scoreOptions(p.exam_target).map((score) => <option key={score} value={score}>{score}</option>)}
               </select>
             </label>
           </fieldset>
 
-          <fieldset className="rounded-2xl border-2 border-border bg-surface p-4">
-            <legend className="px-1 font-semibold">Daily goal</legend>
+          <fieldset className="card p-4">
+            <legend className="px-1 font-bold">Daily goal</legend>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {DAILY_GOALS.map((g) => (
                 <label key={g.pts} className={`flex min-h-12 items-center gap-3 rounded-xl border-2 px-3 ${p.daily_goal === g.pts ? 'border-nav-active-border bg-nav-active' : 'border-border'}`}>
@@ -152,13 +152,13 @@ export default function SettingsPage() {
             </div>
           </fieldset>
 
-          <fieldset className="space-y-3 rounded-2xl border-2 border-border bg-surface p-4">
-            <legend className="px-1 font-semibold">Test date</legend>
+          <fieldset className="space-y-3 card p-4">
+            <legend className="px-1 font-bold">Test date</legend>
             <label className="block">
               <span className="mb-1 block text-sm">Date of your {EXAM_PROFILES[p.exam_target].label}</span>
               <input type="date" value={p.test_date ?? ''} disabled={p.test_date === null}
                 onChange={(e) => set({ test_date: e.target.value })}
-                className="min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4 disabled:opacity-60" />
+                className="min-h-12 w-full field px-4 disabled:opacity-60" />
             </label>
             <label className="flex items-center gap-3">
               <input type="checkbox" checked={p.test_date === null} onChange={(e) => set({ test_date: e.target.checked ? null : '' })} />
@@ -167,7 +167,7 @@ export default function SettingsPage() {
           </fieldset>
 
           {error && <Alert title="Couldn’t save">{error}</Alert>}
-          {saved && <p role="status" className="font-semibold">Saved.</p>}
+          {saved && <p role="status" className="font-bold">Saved.</p>}
           <Button type="submit" className="w-full" disabled={busy || p.test_date === ''}>Save settings</Button>
         </form>
       )}

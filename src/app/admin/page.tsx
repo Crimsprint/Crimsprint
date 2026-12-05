@@ -16,7 +16,7 @@ const blank = (skill: string): Item => ({
   skill_id: skill, subskill_id: null, tier: 'easy', kind: 'mcq', status: 'draft', passage: '', stem: '',
   choices: IDS.map((id) => ({ id, text: '' })), answer: { choice: 'A' }, explanation: '', rationales: {},
 })
-const field = 'w-full rounded-lg border-2 border-border bg-surface px-3 py-2'
+const field = 'w-full field px-3 py-2'
 
 /** "2/3, 0.5" → [[2,3],[1,2]] */
 function parseValues(s: string): [number, number][] {
@@ -73,7 +73,7 @@ export default function Admin() {
   }
 
   if (allowed === null) return <Screen><p aria-live="polite">Loading…</p></Screen>
-  if (!allowed) return <Screen><h1 className="text-2xl font-bold">Not found</h1></Screen>
+  if (!allowed) return <Screen><h1 className="text-3xl font-black">Not found</h1></Screen>
 
   const set = (patch: Partial<Item>) => setEdit((e) => e && { ...e, ...patch })
   const key = edit?.answer.choice
@@ -82,7 +82,7 @@ export default function Admin() {
     <main className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[18rem_1fr]">
       <aside className="space-y-4">
         <Link href="/learn" className="underline">← App</Link>
-        <h1 className="text-xl font-bold">Content</h1>
+        <h1 className="text-xl font-black">Content</h1>
         <label className="block">
           <span className="mb-1 block text-sm">Skill</span>
           <select className={field} value={skill} onChange={(e) => { setSkill(e.target.value); setEdit(null) }}>
@@ -95,7 +95,7 @@ export default function Admin() {
           {items.map((it) => (
             <li key={it.id}>
               <button onClick={() => open(it)} className={`w-full rounded-lg border-2 p-2 text-left text-sm ${edit?.id === it.id ? 'border-text' : 'border-border'} bg-surface`}>
-                <span className="font-semibold capitalize">{it.tier} · {it.kind} · {it.status}</span>
+                <span className="font-bold capitalize">{it.tier} · {it.kind} · {it.status}</span>
                 <span className="line-clamp-2 block text-text-muted">{it.stem}</span>
               </button>
             </li>
@@ -103,10 +103,10 @@ export default function Admin() {
         </ul>
         {reports.length > 0 && (
           <section className="space-y-2">
-            <h2 className="font-semibold">Open reports ({reports.length})</h2>
+            <h2 className="font-extrabold">Open reports ({reports.length})</h2>
             {reports.map((r) => (
               <div key={r.id} className="rounded-lg border-2 border-border bg-surface p-2 text-sm">
-                <p className="font-semibold">“{r.reason}”</p>
+                <p className="font-bold">“{r.reason}”</p>
                 <p className="line-clamp-2 text-text-muted">{r.stem}</p>
                 <div className="mt-1 flex gap-3">
                   <button className="underline" onClick={() => { setSkill(r.skill_id) }}>Open skill</button>
@@ -138,7 +138,7 @@ export default function Admin() {
               <textarea rows={3} required className={field} value={edit.stem} onChange={(e) => set({ stem: e.target.value })} /></label>
             {edit.kind === 'mcq' ? IDS.map((id, i) => (
               <fieldset key={id} className="space-y-1 rounded-lg border-2 border-border p-2">
-                <legend className="px-1 text-sm font-semibold">Choice {id}</legend>
+                <legend className="px-1 text-sm font-bold">Choice {id}</legend>
                 <input aria-label={`Choice ${id} text`} className={field} value={edit.choices?.[i]?.text ?? ''}
                   onChange={(e) => set({ choices: IDS.map((cid, j) => ({ id: cid, text: j === i ? e.target.value : edit.choices?.[j]?.text ?? '' })) })} />
                 <label className="flex items-center gap-2 text-sm"><input type="radio" name="key" checked={key === id} onChange={() => set({ answer: { choice: id } })} /> Correct answer</label>
@@ -161,10 +161,10 @@ export default function Admin() {
             <Button type="submit" className="w-full">{edit.id ? 'Save changes' : 'Create item'}</Button>
           </form>
 
-          <div className="space-y-3 rounded-xl border-2 border-border bg-surface p-4">
-            <p className="text-sm font-semibold uppercase tracking-wide text-text-muted">Preview</p>
+          <div className="space-y-3 card p-4">
+            <p className="text-sm font-bold uppercase tracking-wide text-text-muted">Preview</p>
             {edit.passage && <Tex text={edit.passage} className="rounded-lg border-2 border-border p-3" />}
-            <Tex text={edit.stem || '…'} className="font-semibold" />
+            <Tex text={edit.stem || '…'} className="font-bold" />
             {edit.kind === 'mcq' && edit.choices?.map((c) => (
               <div key={c.id} className={`flex gap-2 rounded-lg border-2 p-2 ${c.id === key ? 'border-success' : 'border-border'}`}>
                 <b>{c.id})</b><Tex text={c.text || '…'} />{c.id === key && <span className="ml-auto text-sm">✓ key</span>}

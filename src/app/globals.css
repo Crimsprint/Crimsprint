@@ -14,6 +14,25 @@
   --chocolate: #422E1C;
   --green: #1E7B4A;
 
+  /* Supporting colors for the "Chunky Crimson" look: pressed edges, tints, honey for streaks and rewards, and a night palette. */
+  --crimson-edge: #7A1424;
+  --crimson-tint: #FBE8EB;
+  --rose: #F7A1AE;
+  --plum-night: #4A1E27;
+  --green-edge: #145534;
+  --green-tint: #DDF3E5;
+  --green-night: #173A28;
+  --mint: #BFEBD1;
+  --honey: #F2A516;
+  --honey-edge: #C27F00;
+  --mist: #E9E3DF;
+  --mist-edge: #D9D0CA;
+  --pebble: #E5E0DC;
+  --night: #16181B;
+  --night-surface: #212429;
+  --night-border: #363A40;
+  --night-edge: #2B2E33;
+
   /* Dressing room surfaces and rarity labels. */
   --wardrobe-panel: light-dark(#fffaf3, #25222a);
   --wardrobe-card: light-dark(#fffdfa, #302a34);
@@ -35,21 +54,34 @@
 
 @theme {
   --color-*: initial; /* disable Tailwind's default palette so only tokens exist */
-  --color-bg: var(--gray-50);
+  --color-bg: var(--white);
   --color-surface: var(--white);
   --color-surface-muted: var(--putty);
   --color-text: var(--ink);
   --color-text-muted: var(--gray-700);
-  --color-border: var(--gray-200);
-  --color-track: var(--gray-200);
+  --color-border: var(--mist);
+  --color-border-strong: var(--mist-edge);   /* the thick bottom edge of cards and secondary buttons */
+  --color-track: var(--mist);
   --color-primary: var(--crimson);          /* fills only, never text */
+  --color-primary-edge: var(--crimson-edge); /* pressed-button edge under crimson fills */
   --color-on-primary: var(--white);
+  --color-brand: var(--crimson);            /* icons, rings and thin indicators (rose in dark mode) */
+  --color-brand-tint: var(--crimson-tint);
   --color-success: var(--green);
+  --color-success-edge: var(--green-edge);
   --color-on-success: var(--white);
+  --color-success-tint: var(--green-tint);  /* correct-answer sheet */
+  --color-on-success-tint: var(--green-edge);
   --color-danger: var(--crimson);           /* always paired with an icon + label */
   --color-on-danger: var(--white);
+  --color-danger-tint: var(--crimson-tint); /* incorrect-answer sheet */
+  --color-on-danger-tint: var(--crimson-edge);
+  --color-honey: var(--honey);              /* streaks and rewards */
+  --color-honey-edge: var(--honey-edge);
+  --color-on-honey: var(--ink);
   --color-locked: var(--slate);             /* icons / large elements only */
-  --color-locked-bg: var(--gray-200);
+  --color-locked-bg: var(--pebble);
+  --color-locked-edge: var(--mist-edge);
   --color-on-locked: var(--ink);
   --color-accent: var(--chocolate);         /* achievement badges only */
   --color-on-accent: var(--white);
@@ -57,11 +89,11 @@
   --color-node-current-bg: var(--white);
   --color-node-current-ring: var(--crimson);
   --color-sidebar: var(--white);
-  --color-nav-active: var(--gray-50);
+  --color-nav-active: var(--crimson-tint);
   --color-nav-active-border: var(--crimson);
   --color-ring-progress: var(--crimson);
   --color-scrim: var(--ink);
-  --color-zone-up: var(--crimson);         /* league divider lines; each also carries a text label */
+  --color-zone-up: var(--green);           /* league divider lines; each also carries a text label */
   --color-zone-down: var(--slate);
   --color-chart-1: var(--crimson);
   --color-chart-2: var(--slate);
@@ -74,7 +106,9 @@
   --animate-breathe: breathe 4s ease-in-out infinite;
   --animate-drift: drift 3s ease-in-out infinite;
   --animate-pop: pop 1.6s ease-out 2 both;
-  --font-sans: var(--font-geist-sans);
+  --animate-rise: rise 0.35s ease-out both;
+  --animate-pulse-ring: pulse-ring 2.4s ease-in-out infinite;
+  --font-sans: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -83,44 +117,60 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-bg: var(--ink);
-    --color-surface: var(--gray-900);
-    --color-surface-muted: var(--gray-700);
+    --color-bg: var(--night);
+    --color-surface: var(--night-surface);
+    --color-surface-muted: var(--night-border);
     --color-text: var(--white);
     --color-text-muted: var(--gray-200);
-    --color-border: var(--gray-700);
-    --color-track: var(--gray-700);
-    --color-locked-bg: var(--gray-700);
+    --color-border: var(--night-border);
+    --color-border-strong: var(--night-edge);
+    --color-track: var(--night-border);
+    --color-brand: var(--rose);
+    --color-brand-tint: var(--plum-night);
+    --color-success-tint: var(--green-night);
+    --color-on-success-tint: var(--mint);
+    --color-danger-tint: var(--plum-night);
+    --color-on-danger-tint: var(--rose);
+    --color-locked-bg: var(--night-border);
+    --color-locked-edge: var(--night-edge);
     --color-on-locked: var(--white);
     --color-focus: var(--white);
     --color-node-current-bg: var(--crimson);
     --color-node-current-ring: transparent;
-    --color-sidebar: var(--ink);
-    --color-nav-active: var(--gray-900);
-    --color-nav-active-border: var(--gray-200); /* crimson lines fail 3:1 on ink */
-    --color-ring-progress: var(--gray-200);
-    --color-zone-up: var(--gray-200);
+    --color-sidebar: var(--night);
+    --color-nav-active: var(--plum-night);
+    --color-nav-active-border: var(--rose); /* crimson lines fail 3:1 on night */
+    --color-ring-progress: var(--rose);
+    --color-zone-up: var(--mint);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: var(--ink);
-  --color-surface: var(--gray-900);
-  --color-surface-muted: var(--gray-700);
+  --color-bg: var(--night);
+  --color-surface: var(--night-surface);
+  --color-surface-muted: var(--night-border);
   --color-text: var(--white);
   --color-text-muted: var(--gray-200);
-  --color-border: var(--gray-700);
-  --color-track: var(--gray-700);
-  --color-locked-bg: var(--gray-700);
+  --color-border: var(--night-border);
+  --color-border-strong: var(--night-edge);
+  --color-track: var(--night-border);
+  --color-brand: var(--rose);
+  --color-brand-tint: var(--plum-night);
+  --color-success-tint: var(--green-night);
+  --color-on-success-tint: var(--mint);
+  --color-danger-tint: var(--plum-night);
+  --color-on-danger-tint: var(--rose);
+  --color-locked-bg: var(--night-border);
+  --color-locked-edge: var(--night-edge);
   --color-on-locked: var(--white);
   --color-focus: var(--white);
   --color-node-current-bg: var(--crimson);
   --color-node-current-ring: transparent;
-  --color-sidebar: var(--ink);
-  --color-nav-active: var(--gray-900);
-  --color-nav-active-border: var(--gray-200);
-  --color-ring-progress: var(--gray-200);
-  --color-zone-up: var(--gray-200);
+  --color-sidebar: var(--night);
+  --color-nav-active: var(--plum-night);
+  --color-nav-active-border: var(--rose); /* crimson lines fail 3:1 on night */
+  --color-ring-progress: var(--rose);
+  --color-zone-up: var(--mint);
 }
 
 @keyframes bob {
@@ -176,4 +226,90 @@ body {
 @keyframes avatar-aura-pulse {
   0%, 100% { opacity: .84; }
   50% { opacity: 1; }
+}
+
+/* Rises into place (cards, feedback sheets). */
+@keyframes rise {
+  0% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+/* The current path node's halo breathes. */
+@keyframes pulse-ring {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: .85; }
+}
+
+/* Chunky, pressable buttons: a darker edge under the face that collapses when pressed. Pair with btn-primary,
+   btn-secondary or btn-success. The press is an instant state change, so it is kept under reduced motion. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 1.25rem;
+  border-radius: 1rem;
+  border: 2px solid transparent;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--btn-edge, transparent);
+  cursor: pointer;
+  &:hover:not(:disabled) { filter: brightness(1.06); }
+  &:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 var(--btn-edge, transparent); }
+  &:disabled { cursor: not-allowed; background: var(--color-locked-bg); color: var(--color-text-muted); border-color: transparent; box-shadow: none; }
+  @media (prefers-reduced-motion: no-preference) { transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 150ms; }
+}
+@utility btn-primary { background: var(--color-primary); color: var(--color-on-primary); --btn-edge: var(--color-primary-edge); }
+@utility btn-success { background: var(--color-success); color: var(--color-on-success); --btn-edge: var(--color-success-edge); }
+@utility btn-secondary {
+  background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); --btn-edge: var(--color-border-strong);
+  &:hover:not(:disabled) { filter: none; background: var(--color-nav-active); }
+}
+
+/* Cards: a soft border with a thicker bottom edge, so surfaces feel like tiles you could pick up. */
+@utility card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-bottom-width: 4px;
+  border-radius: 1.25rem;
+}
+/* Selectable tiles (answer choices, options): like a card, with a smaller radius. */
+@utility tile {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-bottom-width: 4px;
+  border-radius: 1rem;
+}
+/* Text inputs and selects. */
+@utility field {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 0.875rem;
+  &:focus-visible { border-color: var(--color-text); }
+}
+
+/* Learning-path nodes: a coin-like disc on a darker edge, with a soft highlight; it presses down like a button. */
+@utility node {
+  box-shadow: 0 6px 0 var(--node-edge, transparent);
+  &:active { transform: translateY(6px); box-shadow: 0 0 0 var(--node-edge, transparent); }
+  @media (prefers-reduced-motion: no-preference) { transition: transform 90ms ease-out, box-shadow 90ms ease-out; }
+}
+/* A soft highlight across the top of filled nodes. */
+@utility node-gloss {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem 0.9rem auto;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.25);
+    pointer-events: none;
+  }
+}
+
+/* Native radios and checkboxes pick up the brand color (rose in dark mode, where crimson is too dark). */
+@layer base {
+  input[type="radio"], input[type="checkbox"] { accent-color: var(--color-brand); }
 }

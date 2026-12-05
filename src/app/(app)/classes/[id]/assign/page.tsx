@@ -9,9 +9,9 @@ import {
 } from '@/lib/classes'
 import { requireUser, rpc } from '@/lib/supabase'
 
-const input = 'min-h-12 w-full rounded-xl border-2 border-border bg-surface px-4'
-const card = 'space-y-3 rounded-2xl border-2 border-border bg-surface p-4'
-const choice = 'flex min-h-12 items-center gap-3 rounded-xl border-2 border-border px-3 has-[:checked]:border-nav-active-border has-[:checked]:bg-nav-active has-[:disabled]:opacity-50'
+const input = 'min-h-12 w-full field px-4'
+const card = 'space-y-3 card p-4'
+const choice = 'tile flex min-h-12 items-center gap-3 px-3 has-[:checked]:border-nav-active-border has-[:checked]:bg-nav-active has-[:disabled]:opacity-50'
 const SECTION = { rw: 'Reading and Writing', math: 'Math' } as const
 const TIER_LABEL: Record<Tier, string> = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
 const key = (skill: string, tier: Tier) => `${skill}|${tier}`
@@ -40,10 +40,10 @@ function WhenField({ label, value, fold, onChange, onFold, zone }: {
   const matches = value ? wallTimeMatches(value, zone) : 1
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="font-semibold">{label}</label>
+      <label htmlFor={id} className="font-bold">{label}</label>
       <input id={id} type="datetime-local" className={input} value={value} onChange={(e) => onChange(e.target.value)}
         aria-describedby={matches !== 1 ? `${id}-dst` : undefined} />
-      {matches === 0 && <p id={`${id}-dst`} className="text-sm font-semibold">⚠ This time is skipped when clocks spring forward in {zone}. Pick another time.</p>}
+      {matches === 0 && <p id={`${id}-dst`} className="text-sm font-bold">⚠ This time is skipped when clocks spring forward in {zone}. Pick another time.</p>}
       {matches === 2 && (
         <fieldset id={`${id}-dst`} className="space-y-2">
           <legend className="text-sm">This time happens twice when clocks fall back in {zone}. Which one?</legend>
@@ -71,9 +71,9 @@ function SkillPicker({ skills, levels, onToggle }: { skills: SkillOption[]; leve
         const chosen = d.skills.reduce((n, s) => n + TIERS.filter((t) => levels.has(key(s.id, t))).length, 0)
         return (
           <div key={d.id}>
-            {(i === 0 || domains[i - 1].section !== d.section) && <h3 className="mt-3 mb-2 font-semibold">{SECTION[d.section]}</h3>}
-            <details className="rounded-xl border-2 border-border" open={chosen > 0}>
-              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 font-semibold">
+            {(i === 0 || domains[i - 1].section !== d.section) && <h3 className="mt-3 mb-2 font-extrabold">{SECTION[d.section]}</h3>}
+            <details className="tile" open={chosen > 0}>
+              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 font-bold">
                 {d.name}{chosen > 0 && <span className="text-sm text-text-muted">{chosen} chosen</span>}
               </summary>
               <ul className="divide-y divide-border border-t-2 border-border">
@@ -85,7 +85,7 @@ function SkillPicker({ skills, levels, onToggle }: { skills: SkillOption[]; leve
                         const on = levels.has(key(s.id, t)), n = s.counts[t]
                         return (
                           <button key={t} type="button" aria-pressed={on} disabled={!n && !on} onClick={() => onToggle(key(s.id, t))}
-                            className={`min-h-11 rounded-lg border-2 px-3 text-sm font-semibold disabled:opacity-40 ${on ? 'border-nav-active-border bg-nav-active' : 'border-border'}`}>
+                            className={`min-h-11 rounded-lg border-2 px-3 text-sm font-bold disabled:opacity-40 ${on ? 'border-nav-active-border bg-nav-active' : 'border-border'}`}>
                             {on && '✓ '}{TIER_LABEL[t]} <span className="font-normal text-text-muted">({n})</span>
                           </button>
                         )
@@ -182,26 +182,26 @@ function Composer() {
   return (
     <Screen wide className="space-y-6">
       <div>
-        <Link href={`/classes/${classId}`} className="text-sm font-semibold underline">← Back to class</Link>
-        <h1 className="mt-2 text-2xl font-bold">{aid ? 'Edit draft' : 'New assignment'}</h1>
+        <Link href={`/classes/${classId}`} className="text-sm font-bold underline">← Back to class</Link>
+        <h1 className="mt-2 text-3xl font-black">{aid ? 'Edit draft' : 'New assignment'}</h1>
         <p className="text-sm text-text-muted">Times are in the class time zone, {zone}.</p>
       </div>
-      {notice && <p role="status" className="font-semibold">{notice}</p>}
+      {notice && <p role="status" className="font-bold">{notice}</p>}
       {error && <Alert title="Couldn’t save">{error}</Alert>}
 
       <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); run(async () => { await save(); setNotice('Draft saved.') }) }}>
         <section className={card}>
-          <label htmlFor={titleId} className="font-semibold">Title</label>
+          <label htmlFor={titleId} className="font-bold">Title</label>
           <input id={titleId} className={input} maxLength={100} value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="e.g. Linear equations warm-up" />
-          <label htmlFor={notesId} className="block font-semibold">Instructions <span className="font-normal text-text-muted">(optional)</span></label>
+          <label htmlFor={notesId} className="block font-bold">Instructions <span className="font-normal text-text-muted">(optional)</span></label>
           <textarea id={notesId} className={`${input} min-h-24 py-3`} maxLength={2000} value={form.instructions} onChange={(e) => set('instructions', e.target.value)} />
           <fieldset className="grid gap-2 sm:grid-cols-2">
-            <legend className="mb-2 font-semibold">Type</legend>
+            <legend className="mb-2 font-bold">Type</legend>
             <Radio name="work" checked={form.work_type === 'homework'} onChange={() => set('work_type', 'homework')}>Homework</Radio>
             <Radio name="work" checked={form.work_type === 'classwork'} onChange={() => set('work_type', 'classwork')}>Classwork</Radio>
           </fieldset>
           <fieldset className="grid gap-2 sm:grid-cols-2">
-            <legend className="mb-2 font-semibold">Exam</legend>
+            <legend className="mb-2 font-bold">Exam</legend>
             <Radio name="exam" checked={form.exam === 'sat'} onChange={() => set('exam', 'sat')}>SAT</Radio>
             <Radio name="exam" checked={form.exam === 'psat'} onChange={() => set('exam', 'psat')}>PSAT</Radio>
           </fieldset>
@@ -210,7 +210,7 @@ function Composer() {
 
         <section className={card}>
           <fieldset className="grid gap-2 sm:grid-cols-2">
-            <legend className="mb-2 font-semibold">Content</legend>
+            <legend className="mb-2 font-bold">Content</legend>
             <Radio name="kind" checked={form.kind === 'practice'} onChange={() => set('kind', 'practice')}>Skill practice</Radio>
             <Radio name="kind" checked={form.kind === 'module'} onChange={() => set('kind', 'module')}>Timed module</Radio>
           </fieldset>
@@ -219,7 +219,7 @@ function Composer() {
               <p className="text-sm text-text-muted">Choose skills and difficulty levels. Numbers show how many questions are available. Questions are spread evenly across your choices.</p>
               <SkillPicker skills={options.skills} levels={levels}
                 onToggle={(k) => set('levels', levels.has(k) ? form.levels.filter((x) => x !== k) : [...form.levels, k])} />
-              <label htmlFor={countId} className="block font-semibold">Number of questions</label>
+              <label htmlFor={countId} className="block font-bold">Number of questions</label>
               <input id={countId} type="number" inputMode="numeric" min={1} max={MAX_QUESTIONS} className={`${input} max-w-32`}
                 value={form.question_count} onChange={(e) => set('question_count', Math.trunc(Number(e.target.value)))} />
             </>
@@ -234,11 +234,11 @@ function Composer() {
               <p className="text-sm text-text-muted">One full first module with the usual mix of difficulties and the normal time limit.</p>
             </fieldset>
           )}
-          {content && <p className="text-sm font-semibold">⚠ {content}</p>}
+          {content && <p className="text-sm font-bold">⚠ {content}</p>}
         </section>
 
         <section className={card}>
-          <h2 className="font-semibold">Schedule</h2>
+          <h2 className="font-extrabold">Schedule</h2>
           <WhenField label="Opens" zone={zone} value={form.opens_local} fold={form.opens_fold}
             onChange={(v) => setForm({ ...form, opens_local: v, opens_fold: null })} onFold={(f) => set('opens_fold', f)} />
           <WhenField label="Due" zone={zone} value={form.due_local} fold={form.due_fold}
@@ -247,7 +247,7 @@ function Composer() {
             <input type="checkbox" checked={form.allow_late} onChange={(e) => set('allow_late', e.target.checked)} className="size-5" />
             <span>Accept late work after the due time</span>
           </label>
-          {schedule && <p className="text-sm font-semibold">⚠ {schedule}</p>}
+          {schedule && <p className="text-sm font-bold">⚠ {schedule}</p>}
         </section>
 
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -283,11 +283,11 @@ function Composer() {
 
 function DeleteDraft({ onConfirm, disabled }: { onConfirm: () => void; disabled: boolean }) {
   const [asking, setAsking] = useState(false)
-  if (!asking) return <button type="button" className="min-h-11 text-sm font-semibold underline" disabled={disabled} onClick={() => setAsking(true)}>Delete draft</button>
+  if (!asking) return <button type="button" className="min-h-11 text-sm font-bold underline" disabled={disabled} onClick={() => setAsking(true)}>Delete draft</button>
   return (
     <p className="flex flex-wrap items-center gap-2 text-sm">
       Delete this draft? This can’t be undone.
-      <button type="button" className="min-h-11 px-2 font-semibold underline" disabled={disabled} onClick={onConfirm}>Delete</button>
+      <button type="button" className="min-h-11 px-2 font-bold underline" disabled={disabled} onClick={onConfirm}>Delete</button>
       <button type="button" className="min-h-11 px-2" onClick={() => setAsking(false)}>Cancel</button>
     </p>
   )

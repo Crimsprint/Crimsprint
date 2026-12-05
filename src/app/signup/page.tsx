@@ -36,7 +36,7 @@ export default function SignUp() {
   }
 
   return (
-    <AuthCard title="Create your account" links={<p>Already have an account? <Link href="/login" className="font-semibold underline">Sign in</Link></p>}>
+    <AuthCard title="Create your account" links={<p>Already have an account? <Link href="/login" className="font-bold underline">Sign in</Link></p>}>
       <form onSubmit={submit} className="space-y-3">
         <Field label="Email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField autoComplete="new-password" value={pw} onChange={setPw} error={pwError} hint={`At least ${MIN_PASSWORD} characters.`} />

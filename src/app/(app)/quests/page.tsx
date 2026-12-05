@@ -22,7 +22,7 @@ export default function QuestsPage() {
   if (!daily || !weekly) return <Screen wide><p aria-live="polite">Loading…</p></Screen>
   return (
     <Screen wide className="space-y-4">
-      <h1 className="text-2xl font-bold">Quests</h1>
+      <h1 className="text-3xl font-black">Quests</h1>
       <p className="text-text-muted">Finish quests to open their chests: {CURRENCY} for the shop, plus 5 bonus points for each daily quest.</p>
       <QuestList quests={daily} reward={5} note={`Resets in ${timeLeft(nextMidnight())}`} />
       <QuestList quests={weekly.quests} title="Weekly quests" id="weekly" reward={30} note={`Resets in ${timeLeft(utcDate(weekly.week_end))}`} />

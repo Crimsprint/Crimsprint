@@ -33,14 +33,14 @@ export function CrownBadge({ expiresAt, compact = false }: { expiresAt?: string 
   if (compact) return <span className="shrink-0 rounded-md border border-border bg-surface p-1" title={`Last week’s champion · ${left} left`}>
     <CrownIcon className="size-4" /><span className="sr-only">Last week’s champion</span>
   </span>
-  return <p className="mt-1 inline-flex flex-wrap items-center gap-2 text-sm font-semibold">
+  return <p className="mt-1 inline-flex flex-wrap items-center gap-2 text-sm font-bold">
     <CrownIcon className="size-5 shrink-0" /> Weekly champion · {left} left
   </p>
 }
 
 export function CrownCount({ count }: { count: number }) {
-  return <div className="rounded-xl border-2 border-border bg-surface p-4">
+  return <div className="card p-4">
     <dt className="flex items-center gap-2 text-sm text-text-muted"><CrownIcon className="size-4" /> Crowns won</dt>
-    <dd className="text-xl font-bold tabular-nums">{count}</dd>
+    <dd className="text-xl font-black tabular-nums">{count}</dd>
   </div>
 }

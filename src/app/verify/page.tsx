@@ -50,13 +50,13 @@ export default function Verify() {
   const mounted = useSyncExternalStore(() => () => {}, () => true, () => false)
   if (!mounted) return <AuthCard title="Check your email"><p aria-live="polite" className="text-center">Loading…</p></AuthCard>
   if (!email) return (
-    <AuthCard title="Verify your email" links={<Link href="/signup" className="font-semibold underline">Create an account</Link>}>
+    <AuthCard title="Verify your email" links={<Link href="/signup" className="font-bold underline">Create an account</Link>}>
       <p className="text-center">Start by creating your account, and we’ll email you a code.</p>
     </AuthCard>
   )
   return (
     <AuthCard title="Check your email" links={<>
-      <button type="button" onClick={resend} disabled={wait > 0} className="font-semibold underline disabled:font-normal disabled:no-underline">
+      <button type="button" onClick={resend} disabled={wait > 0} className="font-bold underline disabled:font-normal disabled:no-underline">
         {wait > 0 ? `Resend code in ${wait}s` : 'Resend code'}
       </button>
       <Link href="/signup" className="underline">Wrong email? Go back</Link>
@@ -65,7 +65,7 @@ export default function Verify() {
       <p className="text-center">We sent a 6-digit code to <b className="break-all">{email}</b>.</p>
       <form onSubmit={verify} className="space-y-3">
         <Field label="6-digit code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={10} required
-          value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="min-h-14 w-full rounded-xl border-2 border-border bg-surface px-4 text-center text-2xl tracking-[0.4em] placeholder:text-base placeholder:tracking-normal placeholder:text-text-muted" />
+          value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="min-h-14 w-full field px-4 text-center text-2xl tracking-[0.4em] placeholder:text-base placeholder:tracking-normal placeholder:text-text-muted" />
         {error && <Alert title="Couldn’t verify">{error}</Alert>}
         {notice && !error && <p role="status" className="text-center text-sm">{notice}</p>}
         <Button type="submit" className="w-full" disabled={busy || code.length < 6}>{busy ? 'Verifying…' : 'Verify'}</Button>
