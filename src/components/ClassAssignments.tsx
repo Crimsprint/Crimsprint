@@ -1,19 +1,11 @@
 'use client'
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
-import { STATE_LABEL, formatInZone, type Assignment } from '@/lib/classes'
+import { STATE_LABEL, formatInZone, summary, type AssignedWork, type Assignment } from '@/lib/classes'
+import { AssignedWorkList } from '@/components/AssignedWorkList'
 import { rpc } from '@/lib/supabase'
 
 const PAGE = 50
-const SECTION = { rw: 'Reading and Writing', math: 'Math' } as const
-
-export function summary(a: Assignment) {
-  const what = a.kind === 'module'
-    ? `Timed ${a.section ? SECTION[a.section] : ''} module`
-    : `${a.question_count ?? '?'} questions${a.skills?.length ? ` · ${[...new Set(a.skills.map((s) => s.name))].join(', ')}` : ''}`
-  return `${a.work_type === 'homework' ? 'Homework' : 'Classwork'} · ${a.exam.toUpperCase()} · ${what}`
-}
-
 function Badge({ a }: { a: Assignment }) {
   const strong = a.state === 'open' || a.state === 'late'
   return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${strong ? 'bg-nav-active' : 'bg-locked-bg text-text-muted'}`}>{STATE_LABEL[a.state]}</span>
@@ -38,7 +30,7 @@ export function ClassAssignments({ classId, owner, archived }: { classId: string
   const [error, setError] = useState('')
 
   const page = useCallback((after: string | null) =>
-    rpc<Assignment[]>('list_class_assignments', { p_class_id: classId, p_after: after, p_limit: PAGE }), [classId])
+    rpc<Assignment[]>(owner ? 'list_class_assignments' : 'list_assigned_work', { p_class_id: classId, p_after: after, p_limit: PAGE }), [classId, owner])
 
   useEffect(() => {
     page(null).then((rows) => { setItems(rows); setMore(rows.length === PAGE) }).catch((e) => setError((e as Error).message))
@@ -72,7 +64,7 @@ export function ClassAssignments({ classId, owner, archived }: { classId: string
       {error && <p role="alert" className="text-sm font-semibold">⚠ {error}</p>}
       {items === null ? <p aria-live="polite">Loading…</p> : items.length === 0 ? (
         <p className="text-text-muted">{owner ? 'No assignments yet. Create one to get started.' : 'Your teacher hasn’t assigned anything yet.'}</p>
-      ) : (
+      ) : !owner ? <AssignedWorkList items={items as AssignedWork[]} /> : (
         <ul className="divide-y divide-border">
           {items.map((a) => (
             <li key={a.id} className="space-y-1 py-3">
@@ -99,7 +91,6 @@ export function ClassAssignments({ classId, owner, archived }: { classId: string
         </ul>
       )}
       {more && <button className="min-h-11 text-sm font-semibold underline" disabled={busy} onClick={loadMore}>Show more</button>}
-      {!owner && items && items.length > 0 && <p className="text-xs text-text-muted">Starting assignments arrives in the next update.</p>}
     </section>
   )
 }

@@ -2,6 +2,9 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useState, useLayoutEffect } from 'react'
 import { Alert, Button, Screen } from '@/components/ui'
+import { useClassPilot } from '@/components/AppShell'
+import { AssignedWorkList } from '@/components/AssignedWorkList'
+import { isActionable, type AssignedWork } from '@/lib/classes'
 import { requireUser, rpc } from '@/lib/supabase'
 
 type Practice = { due_reviews: number; mistakes: number; timer_passes: number }
@@ -31,6 +34,14 @@ export default function PracticePage() {
     requireUser().then(() => rpc<Practice>('get_practice')).then(setP).catch((e) => setError(e.message))
   }, [])
 
+  // Class work that still needs doing (pilot accounts only).
+  const classPilot = useClassPilot()
+  const [assigned, setAssigned] = useState<AssignedWork[]>([])
+  useEffect(() => {
+    if (!classPilot) return
+    rpc<AssignedWork[]>('list_assigned_work', { p_limit: 100 }).then((w) => setAssigned(w.filter(isActionable))).catch(() => {})
+  }, [classPilot])
+
   async function start(args: Record<string, unknown>) {
     setBusy(true)
     setError('')
@@ -42,6 +53,12 @@ export default function PracticePage() {
     <Screen wide className="space-y-4">
       <h1 className="text-2xl font-bold">Practice</h1>
       {error && <Alert title="Something went wrong">{error}</Alert>}
+
+      {assigned.length > 0 && (
+        <Card title="Assigned by your teacher">
+          <AssignedWorkList items={assigned} showClass />
+        </Card>
+      )}
 
       <Card title="Practice weak skills">
         <p className="text-sm text-text-muted">8 questions from your two lowest-mastery skills, pitched at your level.</p>

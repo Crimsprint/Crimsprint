@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   clearPendingInvite, formatCode, joinLink, nicknameProblem, normalizeCode, formatInZone, practiceProblem, readPendingInvite, savePendingInvite,
-  wallTimeMatches, withPendingInvite,
+  wallTimeMatches, withPendingInvite, workAction, isActionable, type AssignedWork,
 } from '../src/lib/classes'
 
 // The node test runner has no browser storage; a Map stands in for it.
@@ -73,5 +73,22 @@ describe('assignment helpers', () => {
     expect(practiceProblem([{ skill_id: 'a', tier: 'easy' }, { skill_id: 'a', tier: 'hard' }], 1, s)).toMatch(/per skill level/)
     expect(practiceProblem([{ skill_id: 'a', tier: 'easy' }, { skill_id: 'a', tier: 'hard' }], 8, s)).toBeNull()
     expect(practiceProblem([{ skill_id: 'a', tier: 'easy' }], 31, s)).toMatch(/1 to 30/)
+  })
+})
+
+describe('assigned work actions', () => {
+  const base = { kind: 'practice', state: 'open', attempt: { status: 'not_started', session_id: null } }
+  const w = (x: Record<string, unknown>) => ({ ...base, ...x, attempt: { ...base.attempt, ...(x.attempt as object) } }) as unknown as AssignedWork
+  it('offers the right next step', () => {
+    expect(workAction(w({}))).toBe('start')
+    expect(workAction(w({ state: 'scheduled' }))).toBeNull()
+    expect(workAction(w({ kind: 'module' }))).toBeNull()
+    expect(workAction(w({ state: 'late' }))).toBe('start')
+    expect(workAction(w({ state: 'closed' }))).toBeNull()
+    expect(workAction(w({ attempt: { status: 'in_progress', session_id: 's' } }))).toBe('resume')
+    expect(workAction(w({ attempt: { status: 'late', session_id: 's' } }))).toBe('results')
+    expect(workAction(w({ attempt: { status: 'closed', session_id: 's' } }))).toBe('results')
+    expect(isActionable(w({}))).toBe(true)
+    expect(isActionable(w({ attempt: { status: 'done', session_id: 's' } }))).toBe(false)
   })
 })

@@ -38,7 +38,7 @@ describe('class access and grants', () => {
       select relname, relrowsecurity from pg_class where relnamespace = 'class_private'::regnamespace
       and relkind = 'r' order by relname`)).rows
     expect(relations.map(r => r.relname)).toEqual([
-      'class_age_eligibility', 'class_assignments', 'class_invites', 'class_join_limits', 'class_members', 'class_pilot', 'classes', 'teacher_roles',
+      'class_age_eligibility', 'class_assignments', 'class_attempts', 'class_invites', 'class_join_limits', 'class_members', 'class_pilot', 'classes', 'teacher_roles',
     ])
     expect(relations.every(r => r.relrowsecurity)).toBe(true)
     expect((await db.query("select * from pg_policies where schemaname = 'class_private'")).rows).toEqual([])

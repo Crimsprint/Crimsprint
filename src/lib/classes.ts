@@ -137,3 +137,38 @@ export function practiceProblem(levels: { skill_id: string; tier: Tier }[], coun
   if (available < count) return `Only ${available} questions are available for these skill levels.`
   return null
 }
+
+// ---- Attempts (migration 0019) ----
+
+export type AttemptStatus = 'not_started' | 'in_progress' | 'done' | 'late' | 'closed'
+export type Attempt = {
+  status: AttemptStatus; started_at: string | null; finished_at: string | null
+  answered: number; planned: number; correct: number; session_id: string | null
+}
+export type AssignedWork = Assignment & { class_title: string; attempt: Attempt }
+
+export const ATTEMPT_LABEL: Record<AttemptStatus, string> = {
+  not_started: 'Not started', in_progress: 'In progress', done: 'Done', late: 'Done late', closed: 'Closed',
+}
+
+/** What the student can do next with a piece of assigned work, or null when there's nothing to press. */
+export function workAction(w: AssignedWork): 'start' | 'resume' | 'results' | null {
+  const { status, session_id } = w.attempt
+  if (status === 'done' || status === 'late' || (status === 'closed' && session_id)) return 'results'
+  if (status === 'in_progress') return 'resume'
+  if (status === 'not_started' && (w.state === 'open' || w.state === 'late') && w.kind === 'practice') return 'start'
+  return null
+}
+
+/** Work that still needs the student: open or late-accepting, and not finished. */
+export const isActionable = (w: AssignedWork) => w.attempt.status === 'in_progress' || (w.attempt.status === 'not_started' && workAction(w) === 'start')
+
+const SECTION_NAME = { rw: 'Reading and Writing', math: 'Math' } as const
+
+/** "Homework · SAT · 10 questions · Skill A, Skill B" */
+export function summary(a: Assignment) {
+  const what = a.kind === 'module'
+    ? `Timed ${a.section ? SECTION_NAME[a.section] : ''} module`
+    : `${a.question_count ?? '?'} questions${a.skills?.length ? ` · ${[...new Set(a.skills.map((s) => s.name))].join(', ')}` : ''}`
+  return `${a.work_type === 'homework' ? 'Homework' : 'Classwork'} · ${a.exam.toUpperCase()} · ${what}`
+}
